@@ -143,6 +143,8 @@ description: 瓦片的坐标系与编码、图层与属性、几何、缩放级�
   | 15 | — | `HRBFAC` `SMCFAC` `BERTHS`，航标本体（`BOYLAT` … `LITVES` 共 12 类） | 名称 |
   | 15 | — | `TS_FEB` `CURENT` | 流速（`CURVEL`）或说明（`INFORM`） |
   | 15 | — | `LIGHTS` | 灯质，后接灯高和射程，例如 `Fl.4s 12m 8M`（主记录写了 `dh_light_label` 时显示它；`dh_sectors` 为 `hub` 的不画） |
+  | 15 | — | `M_QUAL` | 面：透明查询层，不绘海图笔墨，仅供准星附带读取数据质量（[5.2](/developers/chartset/data/#5.2)） |
+  | 15 | — | `MAGVAR` | 面、点、线：透明查询层，不绘海图笔墨，仅供准星附带读取磁差（[5.2](/developers/chartset/data/#5.2)） |
 
   孤立危险物由 App 按用户设置的安全水深判定（S-52 的孤立危险物规则），与 `VALSOU`、`WATLEV`、`CATWRK`、`CATOBS` 和 `dh_drval1`（[4.2](/developers/chartset/tiles/#4.2)）有关；`CATOBS` 为 7、8、10 或 `WATLEV` 为 7 的 `OBSTRN`（点和面都适用）不画成孤立危险物。点状 `UWTROC`、`WRECKS`、`OBSTRN` 和面状 `WRECKS` 缺少 `dh_drval1` 时按在安全水域里处理：按 `VALSOU`（没有时按 `WATLEV`、`CATWRK`、`CATOBS` 的缺省值）算是危险物、`WATLEV` 又不是 1、2 的，就画成孤立危险物；其中没有 `VALSOU`、没有 `dh_drval1`、`WATLEV` 未写或为 3 的，除 `CATWRK` 为 1、2、4、5 的 `WRECKS` 和 `CATOBS` 为 6 的 `OBSTRN` 外，到 12 级才完全显示（11.5 起淡入）。面状 `OBSTRN` 必须显式提供 `dh_drval1` 且不浅于安全水深才视为在安全水域内；缺 `dh_drval1` 时不会提升为孤立危险物，保留普通障碍物面样式。所以面状 `WRECKS` 不写 `dh_drval1` 时，即使整个面落在浅于安全水深的水深区里，也可能在面的中央画出孤立危险物符号；面状 `OBSTRN` 不写 `dh_drval1` 时，即使落在安全水域里，也不会画成孤立危险物。
 - 表里没有的物标类和画法没有显示级别的限制，例如水深区 `DEPARE`、`DRGARE`（包括浅水图案），`LNDARE` 的面、线和点（小岛），岸线 `COALNE`，直线基线 `STSLNE`，安全等深线和干出线，`CANALS`、`DOCARE`、`LOKBSN`、`LAKARE`、`RIVERS` 的面，`OBSTRN`、`WRECKS` 的面、边线和线（包括 `OBSTRN` 面上的碍航图案），`SBDARE` 的边线、线和礁石图案，`SNDWAV` 的沙波图案和线，`BUAARE`、`OFSPLF` 的面和边线。
