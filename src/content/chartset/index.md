@@ -27,7 +27,7 @@ description: 定海海图集的数据契约：文件结构、字段含义、App 
 
 ## 章节
 
-1. [目录结构](/developers/chartset/structure/)：内容根、包装、多份矢量库
+1. [目录结构](/developers/chartset/structure/)：内容根、包装、合集、多份矢量库
 2. [manifest.json](/developers/chartset/manifest/)：示例、字段、id 与替换、版本规则
 3. [chart.mbtiles：文件](/developers/chartset/mbtiles/)：metadata、tiles、overview.mbtiles
 4. [chart.mbtiles：瓦片内容](/developers/chartset/tiles/)：坐标系与编码、图层与属性、几何、缩放级别

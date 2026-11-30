@@ -65,11 +65,11 @@ python3 generate-chartset-sample.py --output /tmp/minimal-chartset
 | 代码 | 原因 | 怎么改 |
 | --- | --- | --- |
 | D1 | 所选或解压后的内容根不是文件夹。 | 选择文件夹或 ZIP。 |
-| D2 | 所选根和下面一层都没有 `manifest.json`，也找不到 S-57 交换集或 `.mbtiles`；空 ZIP、`manifest.json` 放得比包装目录更深也是这样。 | 按[第 1 节](/developers/chartset/structure/)放 `manifest.json`。 |
+| D2 | 文件夹或 ZIP 里任何一层都找不到 `manifest.json`、`.zip`、S-57 交换集或 `.mbtiles`，空 ZIP 也是这样；或者逐层往下找时，某个子目录往下什么都找不到（[1.1](/developers/chartset/structure/#1.1)）。 | 按[第 1 节](/developers/chartset/structure/)放 `manifest.json`；不放没有海图的子目录。 |
 | D3 | 没有 manifest 时找到的某个 `.mbtiles` 打不开，或没有可读的 `metadata`、`tiles`。 | 写好 `manifest.json` 打包成海图集，或修复该文件。 |
 | D4 | 没有 manifest 时找到的某个 `.mbtiles` 既不是栅格也不是矢量瓦片。 | 同上。 |
 | D5 | 没有 manifest，且同时有栅格和矢量 `.mbtiles`。 | 分别导入。 |
-| D6 | 所选根下有多份海图集，或包装目录旁边还有其他项目（隐藏文件也算）。 | 分别选择各自的内容根；包装目录旁边不放其他项目（[1.1](/developers/chartset/structure/#1.1)）。 |
+| D6 | 逐层往下找时经过的目录里有 `.zip` 以外的文件（隐藏文件也算；ZIP 里的 `__MACOSX`、`._` 条目不算），例如包装目录里除了内容根还有文件（[1.1](/developers/chartset/structure/#1.1)）。“从网址下载”的内容不按合集识别：根下有几个内容根，或一个内容根旁边还有其他项目时，也报 D6。 | 这些目录里只放子目录和 `.zip`，说明文件等放进内容根作为附件（[1.1](/developers/chartset/structure/#1.1)）；下载的内容改法同 D7。 |
 | D7 | 只在“从网址下载”时出现：下载内容不是 S-57 交换集。 | 定海海图集用“从文件导入…”导入。 |
 | V1、V2 | 没有 manifest 的矢量 MBTiles 不符合[附录 7](/developers/chartset/vector-mbtiles/)。 | 见 [7.3](/developers/chartset/vector-mbtiles/#7.3)。 |
 | V3 | 没有 manifest，却有两份或更多矢量 MBTiles。 | 见 [1.2](/developers/chartset/structure/#1.2)。 |
