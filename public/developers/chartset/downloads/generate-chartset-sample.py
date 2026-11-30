@@ -7,18 +7,8 @@ standard library: it projects a few hand-written objects (depth areas,
 depth contours, soundings, a land area and its coastline, an anchorage, a
 lateral buoy with its light, a wreck, an area where anchoring is prohibited,
 and the two areas' symbol points (dh_area_symbol)) to Web Mercator, clips
-them per tile, encodes MVT 2.1, gzips each tile, and writes a plain MBTiles
-1.3 file (`tiles` is a table) plus `manifest.json`.
-
-The output is deterministic: running it again with the same Python rewrites
-the same bytes. Across Python versions, the gzip header of a tile may
-differ in one byte (the OS field) and the SQLite file header records the
-SQLite library version; the decompressed MVT of every tile and the
-manifest are the same. To compare with the published sample, compare
-manifest.json and the decoded tiles, not the files' bytes.
-Always pass --output: the default output directory,
-docs/samples/minimal-chartset/ next to the script's parent directory, is
-the layout this script was written in, not something you need to create.
+them per tile, encodes MVT 2.1, gzips each tile, and writes a clustered PMTiles v3 archive plus `manifest.json`.
+By default, write minimal-chartset/ in the current directory. To choose another directory:
 
     python3 generate-chartset-sample.py --output <dir>
 """
@@ -29,10 +19,7 @@ import argparse
 import gzip
 import json
 import math
-import os
-import sqlite3
 import struct
-import tempfile
 from pathlib import Path
 
 EXTENT = 4096
@@ -48,11 +35,11 @@ CENTER_LAT = 37.80
 
 MANIFEST = {
     "format": "dinghai-chartset",
-    "formatVersion": "1.0",
+    "formatVersion": "2.0",
     "tileProfile": PROFILE,
     "id": "example.org:minimal-sample",
     "name": "最小样例海图集",
-    "source": {"type": "external", "producer": "generate-chartset-sample.py 1"},
+    "source": {"type": "external", "producer": "generate-chartset-sample.py 2"},
     "minimumZoom": MIN_ZOOM,
     "maximumZoom": MAX_ZOOM,
     "createdAt": "2026-10-01T00:00:00Z",
@@ -95,8 +82,8 @@ FEATURES: list[tuple[str, str, object, dict]] = [
     ("DEPARE", "polygon", [OUTER, MEDIUM], {"DRVAL1": 10.0, "DRVAL2": 20.0}),
     ("DEPARE", "polygon", [MEDIUM, SHALLOW], {"DRVAL1": 5.0, "DRVAL2": 10.0}),
     ("DEPARE", "polygon", [SHALLOW, ISLAND], {"DRVAL1": 0.0, "DRVAL2": 5.0}),
-    ("DEPCNT", "line", SHALLOW + SHALLOW[:1], {"VALDCO": 5.0}),
-    ("DEPCNT", "line", MEDIUM + MEDIUM[:1], {"VALDCO": 10.0}),
+    ("DEPCNT", "line", SHALLOW + SHALLOW[:1], {"VALDCO": 5.0, "dh_prev_valdco": 0.0}),
+    ("DEPCNT", "line", MEDIUM + MEDIUM[:1], {"VALDCO": 10.0, "dh_prev_valdco": 5.0}),
     ("LNDARE", "polygon", [ISLAND], {}),
     ("COALNE", "line", ISLAND + ISLAND[:1], {}),
     ("SOUNDG", "point", to_lonlat(-500, 0), {"DEPTH": 3.4}),
@@ -379,8 +366,7 @@ def build_tiles():
                     continue
                 payload = b"".join(length_delimited(3, encode_layer(name, features))
                                    for name, features in layers.items())
-                tms_row = (1 << zoom) - 1 - row
-                tiles.append((zoom, column, tms_row, gzip.compress(payload, mtime=0)))
+                tiles.append((tile_id(zoom, column, row), compress(payload)))
     return tiles
 
 
@@ -398,41 +384,48 @@ def vector_layers():
     ]
 
 
+def tile_id(zoom: int, x: int, y: int) -> int:
+    identifier = ((1 << (2 * zoom)) - 1) // 3
+    for bit in reversed(range(zoom)):
+        side = 1 << bit
+        rx, ry = bool(x & side), bool(y & side)
+        identifier += side * side * ((3 * rx) ^ ry)
+        if not ry:
+            if rx:
+                x, y = side - 1 - x, side - 1 - y
+            x, y = y, x
+    return identifier
+
+
+def compress(data: bytes) -> bytes:
+    member = bytearray(gzip.compress(data, mtime=0))
+    member[9] = 255
+    return bytes(member)
+
+
 def write(output: Path) -> None:
     output.mkdir(parents=True, exist_ok=True)
     west, south, east, north = (round(v, 6) for v in bounds())
-    metadata = {
-        "name": MANIFEST["name"],
-        "format": "pbf",
-        "type": "overlay",
-        "version": "1",
-        "scheme": "tms",
-        "minzoom": str(MIN_ZOOM),
-        "maxzoom": str(MAX_ZOOM),
-        "bounds": f"{west},{south},{east},{north}",
-        "center": f"{round((west + east) / 2, 6)},{round((south + north) / 2, 6)},{MIN_ZOOM}",
-        "json": json.dumps({"vector_layers": vector_layers()}, separators=(",", ":"), sort_keys=True),
-        "dh_profile": str(PROFILE),
-    }
-
-    descriptor, temporary = tempfile.mkstemp(dir=output, suffix=".mbtiles")
-    os.close(descriptor)
-    try:
-        database = sqlite3.connect(temporary)
-        database.executescript(
-            "CREATE TABLE metadata (name TEXT PRIMARY KEY, value TEXT);"
-            "CREATE TABLE tiles (zoom_level INTEGER, tile_column INTEGER, tile_row INTEGER, tile_data BLOB,"
-            " PRIMARY KEY (zoom_level, tile_column, tile_row));"
-        )
-        database.executemany("INSERT INTO metadata VALUES (?, ?)", sorted(metadata.items()))
-        database.executemany("INSERT INTO tiles VALUES (?, ?, ?, ?)", build_tiles())
-        database.commit()
-        database.execute("VACUUM")
-        database.close()
-        os.replace(temporary, output / "chart.mbtiles")
-    finally:
-        if os.path.exists(temporary):
-            os.remove(temporary)
+    tiles = sorted(build_tiles())
+    root = bytearray(varint(len(tiles)))
+    previous = 0
+    for identifier, _ in tiles:
+        root += varint(identifier - previous)
+        previous = identifier
+    root += bytes([1]) * len(tiles)  # run lengths
+    root += b"".join(varint(len(body)) for _, body in tiles)
+    root += bytes([1]) + bytes(len(tiles) - 1)  # consecutive offsets
+    root = compress(root)
+    metadata = compress(json.dumps({"name": MANIFEST["name"], "dh_profile": PROFILE,
+                                    "vector_layers": vector_layers()}, sort_keys=True).encode())
+    payload = b"".join(body for _, body in tiles)
+    meta = 127 + len(root)
+    body = meta + len(metadata)
+    header = b"PMTiles\x03" + struct.pack("<11Q6B4iB2i", 127, len(root), meta, len(metadata), body, 0,
+        body, len(payload), len(tiles), len(tiles), len(tiles), 1, 2, 2, 1, MIN_ZOOM, MAX_ZOOM,
+        *(round(v * 10**7) for v in (west, south, east, north)), MIN_ZOOM,
+        round(CENTER_LON * 10**7), round(CENTER_LAT * 10**7))
+    (output / "chart.pmtiles").write_bytes(header + root + metadata + payload)
 
     manifest = dict(MANIFEST)
     manifest["bounds"] = {"west": west, "south": south, "east": east, "north": north}
@@ -442,7 +435,7 @@ def write(output: Path) -> None:
 
 
 def main() -> None:
-    default = Path(__file__).resolve().parent.parent / "docs" / "samples" / "minimal-chartset"
+    default = Path("minimal-chartset")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--output", type=Path, default=default)
     write(parser.parse_args().output)

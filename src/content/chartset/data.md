@@ -30,9 +30,9 @@ description: 各物标类的几何类型与必须、可选的属性；点选报�
 
 - `DEPARE` 缺上下限、`DRGARE` 缺下限，表示水深未知，不是实测安全水深。
 - `SOUNDG` 的水深写在派生字段 `DEPTH`（米），不是 S-57 的 3D 坐标；一个多点测深物标须拆成多个点要素，每点带自己的 `DEPTH`，id 规则见 [4.1](/developers/chartset/tiles/#4.1)。
-- `M_QUAL` 与 `MAGVAR` 均可选，不写不拒绝，也不在导入确认页报错。透明查询层不绘海图笔墨，读取规则见 [5.2](/developers/chartset/data/#5.2)。
+- `M_QUAL` 与 `MAGVAR` 均可选，不写不拒绝。透明查询层不绘海图笔墨，读取规则见 [5.2](/developers/chartset/data/#5.2)。
 - 负值表示干出高度，不应由生产方改成绝对值。
-- `TS_FEB`（潮流）、`CURENT`（海流）：`ORIENT` 是 0–360 的数值时，地图画一支指向 `ORIENT` 的箭头（水流流去的方向，照写 S-57 原值），箭头方向固定在地图上；没有或读不出 `ORIENT` 时不画箭头。`TS_FEB` 的 `CAT_TS` 为 1（涨潮流）时箭尾带单侧短羽，`CURENT` 的箭尾带成对的羽，其余是无羽的箭头。点下方显示 `CURVEL` 加“kn”，没有 `CURVEL` 时显示 `INFORM` 全文。准星读数和详情的标题由类别、流向和流速组成，不用名称，例如“涨潮流 · 45° · 2.0 节”；没有 `CURVEL` 时，流速取 `INFORM` 里形如 `2 KN`、`1-2 KN` 的部分。
+- `TS_FEB`（潮流）、`CURENT`（海流）：`ORIENT` 是 0–360 的数值时，地图画一支指向 `ORIENT` 的箭头（水流流去的方向，照写 S-57 原值），箭头方向固定在地图上；没有或读不出 `ORIENT` 时不画箭头。`TS_FEB` 的 `CAT_TS` 为 1（涨潮流）时箭尾带单侧短羽，`CURENT` 的箭尾带成对的羽，其余是无羽的箭头。点下方显示 `CURVEL` 加“kn”，没有 `CURVEL` 时显示 `INFORM` 全文。
 
 **B. 陆地与岸线**
 
@@ -72,11 +72,7 @@ description: 各物标类的几何类型与必须、可选的属性；点选报�
 | `NEWOBJ` | 点 | — | `dh_virtual_aid`（虚拟航标，见 [4.2](/developers/chartset/tiles/#4.2)） |
 
 - **净空**：`BRIDGE`、`CBLOHD`、`PIPOHD` 的 `VERCSA`（安全净空）、`VERCLR`（净空）、`VERCCL`（关闭净空）、`VERCOP`（开启净空）按米读，写成米制浮点（[4.2](/developers/chartset/tiles/#4.2)）。App 不换算单位，也不看源数据的 `HUNI`、`HUNITS`；源数据不是米的，写入前换算成米。负值和读不出数字的值，地图和准星读数不写。
-- 地图从 13 级起在物标旁写出净空，按安全净空、净空、关闭净空、开启净空的顺序，例如“净空 38.7米”。线（不含边线）在中点旁沿线写一行，各项用“ · ”隔开；一条线跨多张瓦片时，每张瓦片里的那一段各写一次；线短得放不下这行字时，这一级不写。`BRIDGE` 的面（大桥可以每一跨写一个面，各带自己的净空）把各项分行写在面内。这些文字与其他文字互相避让（[4.4](/developers/chartset/tiles/#4.4)）。
-- `BRIDGE` 的 `CATBRG` 含 2、3、4、5、7、8（开启桥、平转桥、升降桥、竖转桥、吊桥、运渡桥）而没有 `VERCOP` 时，净空之后再写“开启桥”；只有这样的 `CATBRG`、没有净空属性时只写“开启桥”。
-- 准星读数的标题是名称（没有名称时用物标类名）后接地图写的各项，例如“架空电缆 · 安全净空 36.25米 · 净空 40米”。详情把净空按同样的名字和顺序排在属性最前面，值带“米”。其他物标类带这些属性时，准星读数和详情也这样写，地图不写。
-- 数值写到厘米，厘米以下舍去、不进位，例如 12.349 写作“12.34米”（与整厘米相差不到 0.5 微米的按整厘米算，所以 2.3 仍写作“2.3米”）；末尾的 0 不写，例如 40 写作“40米”。地图、准星读数和详情都这样写。
-- **岸线建筑物（`SLCONS`）**：线和边线按 S-52 的 SLCONS03 依次分四支画：`CONDTN` 为 1、2（在建、废墟）画细虚线；否则 `CATSLC` 为 6、15、16（码头、实体码头、透空码头）画粗实线；否则 `WATLEV` 为 3、4（常淹没、干出）画粗虚线；其余（含 `WATLEV` 为 5 适淹）画普通实线。面只在画虚线的分支留空不填色（仍保留透明查询面供准星读取），画实线的填建筑色。属于虚线分支的 `SLCONS`，准星读数与详情标题会在名称（无名称时取 `CATSLC` 类别词，缺省用“岸线建筑物”）后附带 `CONDTN`（1、2）和 `WATLEV`（3、4）的状态词，例如“防波堤 · 常淹没”；画实线的不变。点状 `SLCONS` 若 `CATSLC` 为 1、2、3、4、5、7、14 或 `WATLEV` 为 1、3、4、5，会提升至不避让省略的显示档位，并提高准星导航风险优先级（起画级别仍见 [4.4](/developers/chartset/tiles/#4.4)）。
+- **岸线建筑物（`SLCONS`）**：线和边线按 S-52 的 SLCONS03 依次分四支画：`CONDTN` 为 1、2（在建、废墟）画细虚线；否则 `CATSLC` 为 6、15、16（码头、实体码头、透空码头）画粗实线；否则 `WATLEV` 为 3、4（常淹没、干出）画粗虚线；其余（含 `WATLEV` 为 5 适淹）画普通实线。面只在画虚线的分支留空不填色（仍保留透明查询面供准星读取），画实线的填建筑色。点状 `SLCONS` 若 `CATSLC` 为 1、2、3、4、5、7、14 或 `WATLEV` 为 1、3、4、5，会提升至不避让省略的显示档位，并提高准星导航风险优先级（起画级别仍见 [4.4](/developers/chartset/tiles/#4.4)）。
 
 **D. 航标**
 
@@ -124,13 +120,12 @@ description: 各物标类的几何类型与必须、可选的属性；点选报�
 | `CBLOHD` `PIPOHD` | 线 | — | 净空属性（见 C 组表下） |
 
 - 在生产方提供的海图集中，本组写“面”的类，除 `TSEZNE` 的填色和 `SNDWAV` 的沙波图案外，面本身不画，看得见的是边线（[4.2](/developers/chartset/tiles/#4.2)）；`TSSLPT` 不画边线，看得见的只有它的方向箭头或区域符号；准星靠面读到这个区域（[5.2](/developers/chartset/data/#5.2)），只写边线的读不到。
-- `RESARE`、`CTNARE`、`ACHARE`、`MIPARE`、`DMPGRD`、`SPLARE`、`MARCUL`、`CBLARE`、`PIPARE`、`PRCARE`、`ISTZNE`、`OSPARE` 的面：`RESTRN`、`CATREA` 决定区域符号，`OSPARE` 的 `CATPRA` 只含 9 时是风电场符号；`TSSLPT` 的面：有 `ORIENT` 时是指向 `ORIENT` 的方向箭头，没有时是 `caution`；`TSSRON` 的面是 `roundabout`，`TSSCRS` 的面是 `caution`；`RCTLPT`、`DWRTPT`、`TWRTPT`、`FAIRWY`、`RECTRC` 的面：`ORIENT`、`TRAFIC` 决定单向或双向的方向箭头（`FAIRWY`、`RECTRC` 只画单向箭头，双向的不画），缺了时画“?”（`DWRTPT` 画竖直的双向箭头，`FAIRWY` 不画）（规则见 [4.2](/developers/chartset/tiles/#4.2)）。区域符号也决定准星“此处还有”里这个区域那一行的图标。海图集的区域符号要生产方写进 `dh_area_symbol`；无 manifest 的矢量 MBTiles 由 App 生成（[7.2](/developers/chartset/vector-mbtiles/#7.2)）。
+- `RESARE`、`CTNARE`、`ACHARE`、`MIPARE`、`DMPGRD`、`SPLARE`、`MARCUL`、`CBLARE`、`PIPARE`、`PRCARE`、`ISTZNE`、`OSPARE` 的面：`RESTRN`、`CATREA` 决定区域符号，`OSPARE` 的 `CATPRA` 只含 9 时是风电场符号；`TSSLPT` 的面：有 `ORIENT` 时是指向 `ORIENT` 的方向箭头，没有时是 `caution`；`TSSRON` 的面是 `roundabout`，`TSSCRS` 的面是 `caution`；`RCTLPT`、`DWRTPT`、`TWRTPT`、`FAIRWY`、`RECTRC` 的面：`ORIENT`、`TRAFIC` 决定单向或双向的方向箭头（`FAIRWY`、`RECTRC` 只画单向箭头，双向的不画），缺了时画“?”（`DWRTPT` 画竖直的双向箭头，`FAIRWY` 不画）（规则见 [4.2](/developers/chartset/tiles/#4.2)）。
 - `RESARE` 的 `RESTRN` 含 7、8、14（禁止或限制进入、避航区），或 `CATREA` 含 1、9、14（海上安全区、军事区、雷区）时，边线从 7.5 级起淡入；都不含时与锚地、注意区等其他行政界线一样画成品红细虚线，11.5 级起才淡入（[4.4](/developers/chartset/tiles/#4.4)）。
-- `TSSLPT`、`FAIRWY`、`DWRTPT`、`TWRTPT`、`RCTLPT`、`RECTRC`、`DWRTCL`、`RCRTCL`、`NAVLNE` 的 `ORIENT` 是 0–360 的数值时，准星读数和详情的标题是名称加方位；没有名称时，`TSSLPT` 用“通航分道”，其他类用物标类名，例如“通航分道 · 306°”“推荐航迹 · 270°”。其中面几何受 `TRAFIC` 限制：`FAIRWY`、`RECTRC`、`TWRTPT`、`DWRTPT` 的面仅在单向（`TRAFIC` 为 1、2、3）时带方位，`TSSLPT`、`RCTLPT` 的面在双向（`TRAFIC` 为 4）时不带方位；线几何不受 `TRAFIC` 限制。
-- `RECTRC`、`DWRTCL`、`RCRTCL` 的线：`CATTRK` 为 1（依据固定标志）时画实线，否则画虚线。`TRAFIC` 为 1、2、3（单向）时沿线重复画单向箭头，**箭头指向线的数字化方向**（从第一个顶点到最后一个顶点），所以单向航线必须按通航方向数字化；`TRAFIC` 为 4（双向）时，`DWRTCL`、`RCRTCL` 画双向箭头，`RECTRC` 不画箭头；没有 `TRAFIC` 或取其他值时画正立的“?”。App 转换 S-57 时，会把带 `ORIENT` 的单向线调成 `ORIENT` 所指的方向；按 manifest 导入的海图集和无 manifest 的矢量 MBTiles，App 照写入的顺序画，不调整。`ORIENT` 是 0–360 的数值时，沿线写方位，例如“270°”；`NAVLNE` 只在 `CATNAV` 为 1、2（避险线、叠标线）时写。
-- `SNDWAV` 的面另画沙波图案；`ACHBRT` 的面另在中央画锚位符号；`PILBOP` 的面另在中央画引航员登船处符号。`ACHBRT` 有名称时，准星读数和详情的标题是“锚位”加名称，例如“锚位 W2”；`RDOCAL` 有 `COMCHA` 时，标题是名称（没有名称时用“无线电报告点”）加频道，例如“无线电报告点 · VHF 12”。显示级别见 [4.4](/developers/chartset/tiles/#4.4)。
+- `RECTRC`、`DWRTCL`、`RCRTCL` 的线：`CATTRK` 为 1（依据固定标志）时画实线，否则画虚线。`TRAFIC` 为 1、2、3（单向）时沿线重复画单向箭头，**箭头指向线的数字化方向**（从第一个顶点到最后一个顶点），所以单向航线必须按通航方向数字化；`TRAFIC` 为 4（双向）时，`DWRTCL`、`RCRTCL` 画双向箭头，`RECTRC` 不画箭头；没有 `TRAFIC` 或取其他值时画正立的“?”。App 转换 S-57 时，会把带 `ORIENT` 的单向线调成 `ORIENT` 所指的方向；按 manifest 导入的海图集和无 manifest 的独立矢量归档，App 照写入的顺序画，不调整。`ORIENT` 是 0–360 的数值时，沿线写方位；`NAVLNE` 只在 `CATNAV` 为 1、2（避险线、叠标线）时写。
+- `SNDWAV` 的面另画沙波图案；`ACHBRT` 的面另在中央画锚位符号；`PILBOP` 的面另在中央画引航员登船处符号。显示级别见 [4.4](/developers/chartset/tiles/#4.4)。
 - 点状 `MARCUL` 若 `WATLEV` 为 1、3、4、5，会提升至不避让省略的显示档位，并提高准星导航风险优先级（起画级别仍见 [4.4](/developers/chartset/tiles/#4.4)）。
-- 准星读得到的面：`RESTRN` 含禁止事项时，准星可由这个面领先（[5.2](/developers/chartset/data/#5.2)）。本组写“面”的类：准星“此处还有”里这个区域那一行带它的关键属性：`ACHARE` 的 `CATACH`、`MARCUL` 的 `CATMFA`、`FSHFAC` 的 `CATFIF`、`MIPARE` 的 `CATMPA`，没有时用 `RESTRN`；其他类先 `RESTRN`，再 `CATREA`。
+- 准星读得到的面：`RESTRN` 含禁止事项时，准星可由这个面领先（[5.2](/developers/chartset/data/#5.2)）。制作面数据时请保留类别属性：`ACHARE` 的 `CATACH`、`MARCUL` 的 `CATMFA`、`FSHFAC` 的 `CATFIF`、`MIPARE` 的 `CATMPA`，没有时用 `RESTRN`；其他类先 `RESTRN`，再 `CATREA`。
 
 **F. 危险物**
 
@@ -161,8 +156,7 @@ description: 各物标类的几何类型与必须、可选的属性；点选报�
 - **资格**：只报告 S-57 目录内的地理物标；元物标（`M_*`）、集合物标（`C_*`）、制图物标不报告，例外是 15 级起的 `M_QUAL` 面，仅作为数据质量背景报告。5.3 的七类仅源几何为面时是地表，其余有效地理物标可报告。`dh_boundary = 1` 的边线不读：面只经由它自己的面要素读到。
 - **读地图画出的**：准星只读当前缩放下地图实际画出的要素和下述透明查询层，用的就是画它时的属性；[4.4](/developers/chartset/tiles/#4.4) 的显示级别和文字避让都算在内。面只在地图用填色画它的级别读到：准星在面内，或在吸附范围内靠近它的边（这时以最近一条边上的点计位置）。只画了边线或名称的面读不到，下述透明查询面除外。
 - **限制区等区域与隧道面**：[5.1](/developers/chartset/data/#5.1) E 组写“面”的各类中，`TSEZNE` 从 7.5 级起淡入自身填色（7.5 级起可读），`SNDWAV` 的沙波图案填色无最低级别限制（任意级别可读，边线 7.5 级起淡入），其余各类只画边线（`TSSLPT` 连边线也不画）、由地图从 8 级起另给一层透明查询面；`TUNNEL` 的面同样不绘填色，由地图从 9 级起另给一层透明查询面。所以准星在面内或靠近它们的边时同样读得到（[4.4](/developers/chartset/tiles/#4.4)）。
-- **数据质量与磁差背景**：15 级起，`M_QUAL` 的面和 `MAGVAR` 的面、线、点由透明查询层附带读取，只列入详情的“此处还有”，类别分别显示“数据质量”和“磁差”。`M_QUAL` 仅在准星位于面内时读取，靠近外边不吸附，也不决定所属图幅 `dh_surface_cell`；`MAGVAR` 在准星位于面内或命中线、点时读取。两者都不作为点按或吸附目标，不抢占水深、限制区、航路或锁定物标的首行读数。
-- **包含面的领先顺序（禁止事项与航路面）**：没有锁定的点、线或航标时，包含准星且准星读得到的面按以下顺序领先于单纯水深：第一档是架空物（`BRIDGE`、`CBLOHD`、`PIPOHD` 及带净空属性的物标）面和在当前安全水深下构成航行危害的危险物（`OBSTRN`、`WRECKS`）面——其中 `OBSTRN` 的 `CATOBS` 为 7（不良底质）不算航行危害，漂浮物（`WATLEV` 为 7）与 `CATOBS` 为 8（拦冰栅）、10 始终算，其余 `OBSTRN`、`WRECKS` 须其水深（`VALSOU`，无 `VALSOU` 时按 S-52 缺省深度）不超过安全水深。第二档是带禁止事项的面（包括带 `RESTRN` 的 `DRGARE` 疏浚区等）：其 `RESTRN` 含 1、3、5、7、9、11、13、14、15、16、18、20、22、23、24、25、26（禁止锚泊、禁止捕鱼、禁止拖网、禁止进入、禁止疏浚、禁止潜水、禁止兴波、避航区、禁止施工、禁止排放、禁止工业或矿产勘探开发、禁止钻探、禁止移走历史文物、禁止货物过驳、禁止海底拖曳、禁止停船、禁止登陆）时，读数由这个区域领先，显示它禁止的事项和所在处的水深，例如“禁止停船　30–50米”，详情打开这个区域；有锁定物标或第一档包含面时，它排在“此处还有”的最前面。17、19、21、27（限制排放、限制工业或矿产勘探开发、限制钻探、限速）是限制类，不按这一档领先；这个面自己属于第一档时，读数按危险物或架空物写（净空照 [5.1](/developers/chartset/data/#5.1) C 组写出），禁止事项在它的详情里。第三档是航路面（`FAIRWY`、`TSSLPT`、`TSSRON`、`TSSCRS`、`TWRTPT`、`DWRTPT`、`RCTLPT`、`ISTZNE`、`PRCARE`）：无锁定物标且无前两档包含面时，由包含准星的航路面领先于单纯水深。
+- **数据质量与磁差背景**：15 级起，`M_QUAL` 的面和 `MAGVAR` 的面、线、点由透明查询层附带读取。`M_QUAL` 仅在准星位于面内时读取，靠近外边不吸附，也不决定所属图幅 `dh_surface_cell`；`MAGVAR` 在准星位于面内或命中线、点时读取。两者都不作为点按或吸附目标，不抢占水深、限制区、航路或锁定物标的首行读数。
 - **航标的各部分**：坐标完全相同、并且都画出来了的航标本体、`LIGHTS`、`TOPMAR`、`DAYMAR`、`RTPBCN`、`RADRFL`、`RDOSTA`、`RADSTA` 点是同一座航标，准星把它们作为一个目标锁定和读出，各部分列在这座航标的详情里。
 - **属性**：除 `DEPARE` 面外，详情列出物标携带的、S-57 物标目录认识的全部属性，包括 `INFORM`、`NINFOM`、`TXTDSC`、`SORDAT`、`SORIND`、`SCAMIN`；目录外的键不列出，`dh_surface_cell`、`dh_surface_cscl`（来源）除外。`SOUNDG` 的 `DEPTH` 用于水深读数。
 
