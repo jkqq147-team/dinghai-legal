@@ -16,10 +16,10 @@ description: 瓦片的坐标系与编码、图层与属性、几何、缩放级�
 ## 4.2 图层与属性
 
 - **source-layer 名必须是大写的 S-57 物标类缩写**，与 IHO S-57 物标目录完全一致（例如 `DEPARE`、`LIGHTS`）；例外只有可选的 `dh_coverage` 和 `dh_area_symbol`（下两条）。目录外的层名不画，也不报告。
-- **覆盖边界线 `dh_coverage`**（可选）：整个海图集数据覆盖范围的外边界，闭合的 LineString/MultiLineString，不带属性；内部各来源之间的接缝不写。
-- **区域符号 `dh_area_symbol`**（可选）：Point 要素，带字符串字段 `dh_symbol`，可带数值字段 `dh_minzoom`（见下表）和 `ORIENT`。带 `ORIENT` 的点画成方向箭头（见下文）；其余每个点，地图画一个 `dh_symbol` 指定的区域符号：10.5 级起淡入，11 级起完全显示；写了 `dh_minzoom` 的点，浅于该级不画。符号画在点上；若该位置已被先放下的文字（水深数字、名称等）或另一个区域符号占住，这一级直接省略，不再移位。所以生产方不必让点避开水深数字和名称，物标密集处画出的符号会比写入的点少。准星不把这些点作为独立物标报告，但在命中已画出的符号或方向箭头时，会在该点位置按 `dh_symbol` 关联并锁定包含它的可见列表面（[5.1](/developers/chartset/data/#5.1) E 组）。按 manifest 导入的海图集，App 原样安装瓦片，不生成这一层，不写就没有区域符号（无 manifest 的矢量 MBTiles 见 [7.2](/developers/chartset/vector-mbtiles/#7.2)）。
+- **覆盖边界线 `dh_coverage`**（可选）：整个海图集数据覆盖范围的外边界，闭合的 LineString/MultiLineString，不带属性；内部各来源之间的接缝不写。地图不画这一层，也不报告。
+- **区域符号 `dh_area_symbol`**（可选）：Point 要素，带字符串字段 `dh_symbol`，可带数值字段 `dh_minzoom`（见下表）和 `ORIENT`。带 `ORIENT` 的点画成方向箭头（见下文）；其余每个点，地图画一个 `dh_symbol` 指定的区域符号：12.5 级起淡入，13 级起完全显示；写了 `dh_minzoom` 的点，浅于该级不画，`dh_minzoom` 浅于 12.5 的点也从 12.5 级起才淡入。符号画在点上；若该位置已被先放下的文字（水深数字、名称等）或另一个区域符号占住，这一级直接省略，不再移位。判断是否占住时，区域符号四周另留避让边距：刚出现时宽（最多 24 pt），越放大越窄，15 级起为 4 pt。所以生产方不必让点避开水深数字和名称，物标密集处画出的符号会比写入的点少。准星不把这些点作为独立物标报告，但在命中已画出的符号或方向箭头时，会在该点位置按 `dh_symbol` 关联并锁定包含它的可见列表面（[5.1](/developers/chartset/data/#5.1) E 组）。按 manifest 导入的海图集，App 原样安装瓦片，不生成这一层，不写就没有区域符号（无 manifest 的矢量 MBTiles 见 [7.2](/developers/chartset/vector-mbtiles/#7.2)）。
 
-  `dh_symbol` 取下列 13 个值之一，或在其后加 `+more`（符号旁多一个小“!”，表示 `RESTRN` 还有该符号没有表示的限制，例如 `noAnchoring+more`）；缺 `dh_symbol` 或取其他值的点不画（下文带 `ORIENT` 的方向箭头除外）。13 个值按相碰时先放的顺序是：`noEntry`（禁止或限制进入、避航区）、`noAnchoring`（禁止或限制锚泊）、`noFishing`（禁止或限制捕鱼、拖网）、`roundabout`（环形分道）、`caution`（注意）、`windFarm`（风电场）、`anchorage`（锚地）、`cable`（电缆区）、`farm`（养殖场）、`information`（信息）、`laneDirectionUndefined`（没有给出通航方向的航路，与通航分道箭头同色的“?”）、`trackDirectionUndefined`（没有给出通航方向的推荐航迹，灰色的“?”）、`laneTwoWayUpright`（屏幕上竖直的双向箭头，用于没有给出方向的深水航路段）。区域符号大小是点状符号的 1.3 倍。
+  `dh_symbol` 取下列 13 个值之一，或在其后加 `+more`（符号旁多一个小“!”，表示 `RESTRN` 还有该符号没有表示的限制，例如 `noAnchoring+more`）；缺 `dh_symbol` 或取其他值的点不画（下文带 `ORIENT` 的方向箭头除外）。13 个值按相碰时先放的顺序是：`noEntry`（禁止或限制进入、避航区）、`noAnchoring`（禁止或限制锚泊）、`noFishing`（禁止或限制捕鱼、拖网）、`roundabout`（环形分道）、`caution`（注意）、`windFarm`（风电场）、`anchorage`（锚地）、`cable`（电缆区）、`farm`（养殖场）、`information`（信息）、`laneDirectionUndefined`（没有给出通航方向的航路，与通航分道箭头同色的“?”）、`trackDirectionUndefined`（没有给出通航方向的推荐航迹，灰色的“?”）、`laneTwoWayUpright`（屏幕上竖直的双向箭头，用于没有给出方向的深水航路段）。其中 `information`（含 `information+more`）的点地图不画，App 生成这一层时也不写这种点；这个区域在准星“此处还有”里那一行仍用信息图标（[5.1](/developers/chartset/data/#5.1) E 组）。区域符号大小是点状符号的 0.85 倍。
 
   带 `ORIENT` 的点画成方向箭头，样式由 `dh_symbol` 的前缀决定：`trafficLane:` 是通航分道的单向箭头；`track:` 是推荐航迹、航道用的灰色单向箭头；`twoWayLane:` 是与通航分道箭头同色、两端各有一个箭头的双向箭头；`twoWayTrack:` 不画（双向的推荐航迹、航道不画箭头）。`ORIENT` 写 0–360 的数值，是箭头所指的方向（自真北顺时针的度数；双向箭头指向这个方向和它的反方向），箭头方向固定在地图上。箭头 10 级起淡入，10.5 级起完全显示；写了 `dh_minzoom` 的点，浅于该级不画。箭头不参与上述避让，写一个点就在该点画一个。箭头大小按缩放级别线性插值：10 级为 8 pt，12 级为 18 pt，14 级为 24 pt，15 级及更深为 30 pt；12 级起大于普通点状符号，以突出航道流向。App 写这种点时，`dh_symbol` 是上述前缀之一后接同一度数（整数度不带小数，例如 `trafficLane:45`、`track:270`），`ORIENT` 是这个度数的数值；生产方请两项一起写。
 
@@ -39,12 +39,12 @@ description: 瓦片的坐标系与编码、图层与属性、几何、缩放级�
   点放在哪里、一个区域放几个由生产方决定：绘制时 App 不检查点的位置，写一个点就按规则画一个符号；但准星命中该符号或箭头时，会在点的位置按 `dh_symbol` 关联并锁定包含它的可见列表面，所以点应放在对应区域面内，且 `dh_symbol` 与该面按上文规则得出的值一致。App 自己生成这一层时这样放，生产方可照此放置：
 
   - 同一物标类、属性相同（比较方式见 [4.3](/developers/chartset/tiles/#4.3)）且相接或重叠的面合成一个区域。
-  - 每个区域有一个锚点：区域最大一块的不可达极点（区域内离边界最远处），能做到时离航标本体和灯至少 60 米。10 级及更深的瓦片，不细长的区域都写锚点；细长的区域优先写下面的主轴中部站位，无法生成中部站位时才用锚点。
-  - 细长的区域（最大一环的最小外接矩形，可旋转，长边至少是短边的 2 倍）沿主轴设固定站位：中部站位从 10 级起写入，不受下面的 12 pt 门槛限制。11 级起，从主轴中点向两侧按该级 115 pt 的间距设候选站位（一张瓦片按 512 pt 计），候选位置离主轴端部至少留该间距的四分之一；每深一级增加候选位置，原有候选位置不动，至 18 级为止，不再按当前级别把整条主轴等分。
+  - 每个区域有一个锚点：区域最大一块的不可达极点（区域内离边界最远处），能做到时离航标本体和灯至少 60 米。
+  - 每个区域写一个符号点：不细长的区域写在锚点，细长的区域写在下面的主轴中部站位，无法生成中部站位时用锚点。方向箭头从 10 级起的瓦片写入，其余符号只写进 12 级及更深的瓦片。`windFarm`、`anchorage`、`cable`、`farm`（含 `+more`）要等到点周围 45 pt 内（按该级换算，一张瓦片按 512 pt 计）没有这个区域自己的边界的那一级才写入，至 18 级仍不满足就不写；其余符号不等。不细长的区域只有这一个点。
+  - 细长的区域（最大一环的最小外接矩形，可旋转，长边至少是短边的 2 倍）沿主轴设固定站位：中部站位就是上一条的符号点，不受下面的 12 pt 门槛限制。方向箭头和 `noEntry`、`noAnchoring`（含 `+more`）的细长区域另沿主轴设其他站位，其余符号的细长区域只有中部站位一个点。其他站位 11 级起，从主轴中点向两侧按该级 115 pt 的间距设候选站位（一张瓦片按 512 pt 计），候选位置离主轴端部至少留该间距的四分之一；每深一级增加候选位置，原有候选位置不动，至 18 级为止，不再按当前级别把整条主轴等分。
   - 每个站位的点只按整个区域计算，不随瓦片或当前缩放重新选。中部站位取以主轴中点为中心的条带；条带宽度取首次能在两侧容纳候选站位那一级的 115 pt（至 18 级仍容纳不了则用 18 级），且不超过主轴长度的一半。其他站位的条带，以候选位置为中心，宽度为该候选位置首次纳入那一级的 115 pt。在条带与区域相交后最大的一块里选点，让它尽量远离区域边界和条带边缘；其他站位还避开相邻的、较浅级别纳入的候选站位，以到这些点的距离减去条带宽度四分之一，与到区域边界、条带边缘的距离一起取最小值，再找这个最小值最大的点。站位不按锚点的 60 米规则避让航标本体和灯。
   - 除中部站位外，上述最小距离按显示级别换算后至少为 12 pt（方向箭头为 4 pt）才写入；某一级不够宽的站位，等到更深一级满足门槛时在同一位置加入，至 18 级仍不满足就不写。放大只增加站位，已生成的站位不换位置；实际画出的符号仍按上文避让文字和其他区域符号。
-  - 不细长的区域从 11 级起另在每一级固定的世界网格上加点，网格间距 200 pt，点离区域边界至少 16 pt（方向箭头为 8 pt）、离锚点至少 100 pt；几个区域重叠处，一个网格点只写给其中一个区域。
-  - 最深一级的瓦片同时带更深各级（至 18 级）的点，各带 `dh_minzoom`。
+  - 最深一级的瓦片同时带更深各级（至 18 级）才写入的点，各带 `dh_minzoom`。
   - 符号是 `caution` 的 `CTNARE`，在符号是 `noEntry`、`noAnchoring`、`noFishing`（含 `+more`）的 `RESARE` 以及 `ACHARE`、`CBLARE`、`MARCUL` 的范围内不放点。
   - 点只写在该级瓦片画出这个区域的地方；细长区域的站位若因轮廓简化略落在面外，距该瓦片所画区域的边界不超过 16 级网格的 24 个单位（该网格一张瓦片为 4096 个单位，换算到瓦片所在级别至少取 1 个单位）时也写入。同一张瓦片里相距不到 8 pt 的相同符号只写一个。
 - **区域边线**：只画带 `dh_boundary = 1` 的可见边线（[4.3](/developers/chartset/tiles/#4.3)），不沿面补画轮廓。单元接缝、瓦片切边、被更详细单元覆盖处等裁切口没有边线，保持开口。
@@ -59,7 +59,7 @@ description: 瓦片的坐标系与编码、图层与属性、几何、缩放级�
 
   “值未知”的属性不要写（不要写空串或 0）。
 - **深度一律米**：`DRVAL1`、`DRVAL2`、`VALDCO`、`VALSOU`、`DEPTH` 都是米制，正值向下，负值是干出高度。
-- **等深线分级**：主档等深线包括 `VALDCO` 为 0、2、5、10、15、20、30、50、100、200、500、1000、2000、3000、4000、5000 米的线、没有 `VALDCO` 的线，以及数值等于用户当前所选安全水深或深水等深线的线；主档默认显示。其余精细加密等深线只在地图图层的「精细等深线」开关打开时显示（默认关闭），且永不标数。安全等深线和 `VALDCO` 为 0 的干出线另按各自画法显示。13 级起仅对有 `VALDCO` 的主档等深线标数（[4.4](/developers/chartset/tiles/#4.4)）。
+- **等深线分级**：主档等深线包括 `VALDCO` 为 0、2、5、10、15、20、30、50、100、200、500、1000、2000、3000、4000、5000 米的线、没有 `VALDCO` 的线，以及数值等于用户当前所选安全水深或深水等深线的线；主档默认显示。其余精细加密等深线只在地图图层的「精细等深线」开关打开时显示（默认关闭），且永不标数。安全等深线和 `VALDCO` 为 0 的干出线另按各自画法显示；其他主档等深线 6.5 级起淡入、7 级起完全显示，其中 `VALDCO` 大于 10 米且大于安全水深两倍的，12.5 级起才淡入、13 级起完全显示。13 级起仅对有 `VALDCO` 的主档等深线标数（[4.4](/developers/chartset/tiles/#4.4)）。
 - **定海派生字段**用 `dh_` 前缀；例外是 `SOUNDG` 的 `DEPTH`（[5.1](/developers/chartset/data/#5.1) A 组）。
 
   | 字段 | 值 | 含义 |
@@ -75,7 +75,7 @@ description: 瓦片的坐标系与编码、图层与属性、几何、缩放级�
   | `dh_surface_cscl` | 整数，可选 | 来源单元的编辑比例尺分母；与非空的 `dh_surface_cell` 一起提供时使用。 |
   | `dh_virtual_aid` | 字符串，可选 | 只在 `NEWOBJ` 点上：有该字段就采用虚拟航标的显示级别（[4.4](/developers/chartset/tiles/#4.4)）。 |
   | `dh_symbol` | 字符串 | 只在 `dh_area_symbol` 点上：画哪个区域符号或方向箭头（见上文）。 |
-  | `dh_minzoom` | 数值，可选 | 只在 `dh_area_symbol` 点上：从这一级起才画这个点；不写则不限。 |
+  | `dh_minzoom` | 数值，可选 | 任何图层的要素都可以写：地图从这一级起才画这个要素，浅于该级准星也读不到它；不写则不限。与 [4.4](/developers/chartset/tiles/#4.4) 的起画级别同时生效，两者都满足才画。`dh_area_symbol` 点的用法见上文。 |
 
 ## 4.3 几何
 
@@ -93,18 +93,18 @@ description: 瓦片的坐标系与编码、图层与属性、几何、缩放级�
 ## 4.4 缩放级别与用途带
 
 - 每一级显示和点选读的都是这一级（深于 `maxzoom` 时是最深一级）的瓦片，有概览瓦片集时另加 [3.3](/developers/chartset/mbtiles/#3.3) 的概览。所以**一个物标在它出现的每个缩放级别都要带齐[第 5 节](/developers/chartset/data/)要求的属性**，只放在最深一级不够。建议在 `minzoom`–`maxzoom` 之间凡有数据处都写（可以省掉的浅级别见下文）；某一级不写某个物标，在那一级就点选不到它。
-- **写进某一级，不等于在那一级就画出来、能点选。** 导入的海图集（包括按[附录 7](/developers/chartset/vector-mbtiles/)导入的矢量 MBTiles）中，标有淡入的画法从「淡入」所列级别起由透明渐变，到「显示级别」达到正常不透明度；没有淡入的，从「显示级别」起直接显示。浅于起画级别时不画，准星也不会经由这一画法读到该物标。这些级别是定海自己选定的，S-52 没有规定地图缩放级别。
+- **写进某一级，不等于在那一级就画出来、能点选。** 导入的海图集（包括按[附录 7](/developers/chartset/vector-mbtiles/)导入的矢量 MBTiles）中，标有淡入的画法从「淡入」所列级别起由透明渐变，到「显示级别」达到正常不透明度；没有淡入的，从「显示级别」起直接显示。浅于起画级别时不画，准星也不会经由这一画法读到该物标；要素写了 `dh_minzoom`（[4.2](/developers/chartset/tiles/#4.2)）时，浅于该级同样不画、读不到。这些级别是定海自己选定的，S-52 没有规定地图缩放级别。
 
   | 显示级别 | 淡入 | 物标类 | 画法 |
   | --- | --- | --- | --- |
-  | 7 | 6.5 起 | `DEPCNT` | 线，安全等深线和干出线（`VALDCO` 为 0）除外 |
-  | 8 | 7.5 起 | `RESARE` `CTNARE` `ACHARE` `MIPARE` `DMPGRD` `SPLARE` `MARCUL` `CBLARE` `PIPARE` `ACHBRT` `PILBOP` `FSHFAC` `HRBARE` `SUBTLN` `OSPARE` `FSHGRD` `CTSARE` `ICNARE` `SNDWAV` `WEDKLP` | 边线 |
+  | 7 | 6.5 起 | `DEPCNT` | 线，安全等深线、干出线（`VALDCO` 为 0）和下文 13 级一行的主档等深线除外 |
+  | 8 | 7.5 起 | `RESARE`（`RESTRN` 含 7、8、14，或 `CATREA` 含 1、9、14） `MIPARE` `MARCUL` `CBLARE` `PIPARE` `PILBOP` `OSPARE` `SNDWAV` `WEDKLP` | 边线 |
   | 8 | 7.5 起 | `FAIRWY` `PRCARE` `DWRTPT` `ISTZNE` `TSSRON` `TSSCRS` `TWRTPT` `RCTLPT` `RECTRC` `FERYRT` | 边线 |
   | 8 | 7.5 起 | `TSEZNE` | 面 |
   | 8 | 7.5 起 | `TSELNE` `TSSBND` `DWRTCL` `RECTRC` `RCRTCL` `NAVLNE` `FERYRT` `MARCUL` `RDOCAL` | 线 |
   | 8 | 7.5 起 | `CBLSUB` | `CATCBL` 为 6 的线 |
   | 8 | 7.5 起 | `OBSTRN` `WRECKS` `UWTROC` | 画成孤立危险物的点；`OBSTRN`、`WRECKS` 的面也是，符号画在面的中央（例外见表下） |
-  | 8 | — | `LIGHTS` | 点，画成灯色圆点（`dh_sectors` 为 `hub` 的不画）；11.5–12 淡出，由灯光符号接替 |
+  | 8 | — | `LIGHTS` | 点，画成灯色圆点（`dh_sectors` 为 `hub` 的不画）；11.5–12 淡出，由灯光符号接替。次要灯的圆点参与文字和符号的避让（四周留 6 pt 边距，射程大的先放），放不下的这一级不画；次要灯指没有 `dh_has_body`、`dh_sectors`，没有同时写 `SECTR1` 和 `SECTR2`，不是 `CATLIT` 含 1 或 16 并带 `ORIENT`，且 `VALNMR` 小于 5 或不写的灯。其余灯的圆点都画 |
   | 9 | — | `SLCONS` `BRIDGE` `CAUSWY` `DAMCON` `DYKCON` `PONTON` `FLODOC` `HULKES` `DRYDOC` `PYLONS` `GATCON` | 面和边线 |
   | 9 | — | `SLCONS` `BRIDGE` `CAUSWY` `DAMCON` `DYKCON` `PONTON` `FLODOC` `GATCON` `CONVYR` `OILBAR` `CANALS` `RIVERS` `CBLOHD` `PIPOHD` | 线 |
   | 9 | — | `BUISGL` `RUNWAY` `SILTNK` `LNDMRK` `PRDARE` `AIRARE` | 面和边线 |
@@ -112,9 +112,9 @@ description: 瓦片的坐标系与编码、图层与属性、几何、缩放级�
   | 10 | — | `SEAARE` | 带 `CATSEA` 的名称 |
   | 10.5 | 10 起 | `dh_area_symbol` | 带 `ORIENT` 的点，画成方向箭头（[4.2](/developers/chartset/tiles/#4.2)） |
   | 10.5 | 10 起 | `RECTRC` `DWRTCL` `RCRTCL` | 线上重复的方向箭头或“?”（[5.1](/developers/chartset/data/#5.1) E 组） |
-  | 11 | 10.5 起 | `dh_area_symbol` | 其余的点，画成区域符号（[4.2](/developers/chartset/tiles/#4.2)） |
   | 11 | — | `SOUNDG` | 点，画成水深数字 |
   | 11 | — | `LNDRGN` `BUAARE` | 名称 |
+  | 12 | 11.5 起 | `CTNARE` `ACHARE` `DMPGRD` `SPLARE` `FSHFAC` `HRBARE` `SUBTLN` `FSHGRD` `CTSARE` `ICNARE`，以及 `RESTRN` 不含 7、8、14 且 `CATREA` 不含 1、9、14 的 `RESARE` | 边线，画成品红细虚线（行政界线），此后逐渐加深、加粗，至 14.5 级 |
   | 12 | 11.5 起 | `BOYLAT` `BCNLAT` `BOYCAR` `BCNCAR` `BOYISD` `BCNISD` `BOYSAW` `BCNSAW` `BOYSPP` `BCNSPP` `LITFLT` `LITVES` `TOPMAR` `DAYMAR` `LIGHTS` | 点：航标本体、顶标（`DAYMAR` 画成顶标样式的日标牌）和灯光符号 |
   | 12 | 11.5 起 | `LIGHTS` | 扇区灯和定向灯（[5.1](/developers/chartset/data/#5.1) D 组）画成扇区和方向线，代替灯光符号 |
   | 12 | 11.5 起 | `RTPBCN` `RADRFL` `FOGSIG` `RADSTA` `RDOSTA` | 点 |
@@ -128,6 +128,8 @@ description: 瓦片的坐标系与编码、图层与属性、几何、缩放级�
   | 12 | — | `RECTRC` `DWRTCL` `RCRTCL` `NAVLNE` | 沿线写的方位（`ORIENT`；`NAVLNE` 只写 `CATNAV` 为 1、2 的） |
   | 12 | — | `SEAARE` | 其余名称 |
   | 12 | — | `ROADWY` `RAILWY` `LNDELV` `FNCLNE` `SLOTOP` `VEGATN` `TUNNEL` | 线 |
+  | 13 | 12.5 起 | `DEPCNT` | 主档等深线中 `VALDCO` 大于 10 米且大于安全水深两倍的线（安全等深线除外） |
+  | 13 | 12.5 起 | `dh_area_symbol` | 不带 `ORIENT` 的点，画成区域符号（`dh_symbol` 为 `information` 的不画，[4.2](/developers/chartset/tiles/#4.2)） |
   | 13 | 12.5 起 | `MORFAC` `PYLONS` `WATTUR` `HRBFAC` `SMCFAC` `ACHARE` `ACHBRT` `PRDARE` `SNDWAV` `MARCUL` `PILBOP` `DMPGRD` `SISTAW` `SISTAT` | 点 |
   | 13 | 12.5 起 | `RDOCAL` `CTNARE` `SLCONS` `FORSTC` | 点 |
   | 13 | 12.5 起 | `NEWOBJ` | 不带 `dh_virtual_aid` 的点 |
@@ -135,6 +137,7 @@ description: 瓦片的坐标系与编码、图层与属性、几何、缩放级�
   | 13 | — | `RDOCAL` | 点旁的频道（`COMCHA`，写成 `Ch 12` 的形式） |
   | 13 | — | `DEPCNT` | 有 `VALDCO` 的主档等深线数值；精细等深线不标数 |
   | 13 | — | `BRIDGE` `CBLOHD` `PIPOHD` | 净空（[5.1](/developers/chartset/data/#5.1) C 组）：线在中点旁沿线写一行，`BRIDGE` 的面在面内分行写 |
+  | 14 | 13.5 起 | `ACHBRT` | 边线，画成品红细虚线（行政界线），此后逐渐加深、加粗，至 14.5 级 |
   | 14 | 13.5 起 | `BUISGL` `PILPNT` `WEDKLP` `CGUSTA` `CRANES` `AIRARE` `CTRPNT` `LNDELV` `SLOGRD` | 点 |
   | 14 | — | `ACHARE` | 名称 |
   | 14.5 | 13.5 起 | `CBLSUB` `PIPSOL` | 线（`CBLSUB` 中 `CATCBL` 为 6 的除外） |

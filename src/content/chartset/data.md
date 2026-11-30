@@ -12,7 +12,7 @@ description: 各物标类的几何类型与必须、可选的属性；点选报�
 
 ## 5.1 物标类与属性
 
-对生产方提供的海图集，地图只画本节列出的类和 `dh_coverage`、`dh_area_symbol`（[4.2](/developers/chartset/tiles/#4.2)）；准星只报告地图上已绘制或本节注明有透明查询层、且符合点选资格的物标，其他目录内物标不会报告（[5.2](/developers/chartset/data/#5.2)）。
+对生产方提供的海图集，地图只画本节列出的类和 `dh_area_symbol`（[4.2](/developers/chartset/tiles/#4.2)；`dh_coverage` 不画）；准星只报告地图上已绘制或本节注明有透明查询层、且符合点选资格的物标，其他目录内物标不会报告（[5.2](/developers/chartset/data/#5.2)）。
 
 **A. 水深与水域**
 
@@ -84,13 +84,14 @@ description: 各物标类的几何类型与必须、可选的属性；点选报�
 | --- | --- | --- | --- |
 | `BOYLAT` `BCNLAT` `BOYCAR` `BCNCAR` `BOYISD` `BCNISD` `BOYSAW` `BCNSAW` `BOYSPP` `BCNSPP` `LITFLT` `LITVES` | 单点 Point | — | `BOYSHP`、`BCNSHP`（形状）；`CATLAM`、`CATCAM`（类别）；`COLOUR`、`COLPAT`（颜色）；`MARSYS`（浮标制度）；名称（标注） |
 | `TOPMAR` | 单点 Point | — | `TOPSHP`（形状）；`COLOUR`（颜色） |
-| `LIGHTS` | 单点 Point | — | `COLOUR`（颜色）；`LITCHR`、`SIGGRP`、`SIGPER`（灯质）；`SECTR1`、`SECTR2`（扇区）；`CATLIT` 含 1 或 16 并带 `ORIENT`（定向灯的方向线）；`LITVIS`（被遮蔽、微弱扇区的画法）；`HEIGHT`、`VALNMR`（灯质后的灯高、射程）；`dh_has_body`（灯光位置）；`dh_sectors`、`dh_light_label`、`dh_light_colour`（同位置扇区合成一站） |
+| `LIGHTS` | 单点 Point | — | `COLOUR`（颜色）；`LITCHR`、`SIGGRP`、`SIGPER`（灯质）；`SECTR1`、`SECTR2`（扇区）；`CATLIT` 含 1 或 16 并带 `ORIENT`（定向灯的方向线）；`LITVIS`（被遮蔽、微弱扇区的画法）；`HEIGHT`、`VALNMR`（灯质后的灯高、射程；`VALNMR` 也决定概览圆点是否避让，见表下）；`dh_has_body`（灯光位置）；`dh_sectors`、`dh_light_label`、`dh_light_colour`（同位置扇区合成一站） |
 | `DAYMAR` | 点 | — | `TOPSHP`（日标牌形状）；`COLOUR`（颜色） |
 | `RTPBCN` `RADRFL` `RDOSTA` `RADSTA` | 单点 Point | — | — |
 
 - 真实颜色已知时写 `COLOUR`。
 - 顶标、灯与浮标本体同位置时，分别写在各自的图层（`TOPMAR`、`LIGHTS`），与 S-57 一致。
 - 灯与本体同位置（条件见 [4.2](/developers/chartset/tiles/#4.2)）时，App 转换 S-57 会在 `LIGHTS` 点上写入 `dh_has_body = 1`，外部生产方可选择写入以将灯光画在本体灯头处，也可不写；缺少该字段时，灯画成以自身位置为中心的灯色圆点。
+- 概览（8–12 级）的灯色圆点：带 `dh_has_body` 的灯、写了扇区或方向的灯、`VALNMR` 不小于 5 的灯都画；其余是次要灯（例如沿码头的小灯），圆点参与文字和符号的避让，物标密集处画出的比写入的少（判定条件见 [4.4](/developers/chartset/tiles/#4.4)）。
 - 扇区灯和定向灯：带 `SECTR1`、`SECTR2`（0–360，起止方位不同）的记录画成扇区；没有有效扇区、`CATLIT` 含 1 或 16 并带 `ORIENT`（0–360）的记录画成一条方向线。方位照写 S-57 原值（从海上看向灯的真方位）。`LITVIS` 含 7（遮蔽）的扇区留空不画，遮蔽的定向灯不画方向线；含 3 或 8（微弱、部分遮蔽）的画成虚线。扇区和方向线的颜色来自 `COLOUR`：红、绿各用本色，白、黄、橙、琥珀画成黄色；两种颜色交替的扇区分成内外两层；`COLOUR` 缺失、含其他颜色或超过两种颜色时画品红。其余 `LIGHTS` 记录是全向灯，照常画灯光符号。
 - 同一位置的多条扇区、定向记录，App 转换 S-57 时合成一站，在主记录上写 `dh_sectors`、`dh_light_label`、`dh_light_colour`（规则和编码见 [4.2](/developers/chartset/tiles/#4.2)），地图画一组扇区、一条合并的标注。外部生产方可以照此写入，也可以不写；不写时每条记录各画各的扇区、概览圆点和灯质，同一位置的灯质不合并。
 - `DAYMAR`、`RTPBCN`、`RADRFL`、`RDOSTA`、`RADSTA` 与航标本体、灯或顶标坐标完全相同时，准星把它们读作这座航标的一部分（[5.2](/developers/chartset/data/#5.2)）。
@@ -124,6 +125,7 @@ description: 各物标类的几何类型与必须、可选的属性；点选报�
 
 - 在生产方提供的海图集中，本组写“面”的类，除 `TSEZNE` 的填色和 `SNDWAV` 的沙波图案外，面本身不画，看得见的是边线（[4.2](/developers/chartset/tiles/#4.2)）；`TSSLPT` 不画边线，看得见的只有它的方向箭头或区域符号；准星靠面读到这个区域（[5.2](/developers/chartset/data/#5.2)），只写边线的读不到。
 - `RESARE`、`CTNARE`、`ACHARE`、`MIPARE`、`DMPGRD`、`SPLARE`、`MARCUL`、`CBLARE`、`PIPARE`、`PRCARE`、`ISTZNE`、`OSPARE` 的面：`RESTRN`、`CATREA` 决定区域符号，`OSPARE` 的 `CATPRA` 只含 9 时是风电场符号；`TSSLPT` 的面：有 `ORIENT` 时是指向 `ORIENT` 的方向箭头，没有时是 `caution`；`TSSRON` 的面是 `roundabout`，`TSSCRS` 的面是 `caution`；`RCTLPT`、`DWRTPT`、`TWRTPT`、`FAIRWY`、`RECTRC` 的面：`ORIENT`、`TRAFIC` 决定单向或双向的方向箭头（`FAIRWY`、`RECTRC` 只画单向箭头，双向的不画），缺了时画“?”（`DWRTPT` 画竖直的双向箭头，`FAIRWY` 不画）（规则见 [4.2](/developers/chartset/tiles/#4.2)）。区域符号也决定准星“此处还有”里这个区域那一行的图标。海图集的区域符号要生产方写进 `dh_area_symbol`；无 manifest 的矢量 MBTiles 由 App 生成（[7.2](/developers/chartset/vector-mbtiles/#7.2)）。
+- `RESARE` 的 `RESTRN` 含 7、8、14（禁止或限制进入、避航区），或 `CATREA` 含 1、9、14（海上安全区、军事区、雷区）时，边线从 7.5 级起淡入；都不含时与锚地、注意区等其他行政界线一样画成品红细虚线，11.5 级起才淡入（[4.4](/developers/chartset/tiles/#4.4)）。
 - `TSSLPT`、`FAIRWY`、`DWRTPT`、`TWRTPT`、`RCTLPT`、`RECTRC`、`DWRTCL`、`RCRTCL`、`NAVLNE` 的 `ORIENT` 是 0–360 的数值时，准星读数和详情的标题是名称加方位；没有名称时，`TSSLPT` 用“通航分道”，其他类用物标类名，例如“通航分道 · 306°”“推荐航迹 · 270°”。其中面几何受 `TRAFIC` 限制：`FAIRWY`、`RECTRC`、`TWRTPT`、`DWRTPT` 的面仅在单向（`TRAFIC` 为 1、2、3）时带方位，`TSSLPT`、`RCTLPT` 的面在双向（`TRAFIC` 为 4）时不带方位；线几何不受 `TRAFIC` 限制。
 - `RECTRC`、`DWRTCL`、`RCRTCL` 的线：`CATTRK` 为 1（依据固定标志）时画实线，否则画虚线。`TRAFIC` 为 1、2、3（单向）时沿线重复画单向箭头，**箭头指向线的数字化方向**（从第一个顶点到最后一个顶点），所以单向航线必须按通航方向数字化；`TRAFIC` 为 4（双向）时，`DWRTCL`、`RCRTCL` 画双向箭头，`RECTRC` 不画箭头；没有 `TRAFIC` 或取其他值时画正立的“?”。App 转换 S-57 时，会把带 `ORIENT` 的单向线调成 `ORIENT` 所指的方向；按 manifest 导入的海图集和无 manifest 的矢量 MBTiles，App 照写入的顺序画，不调整。`ORIENT` 是 0–360 的数值时，沿线写方位，例如“270°”；`NAVLNE` 只在 `CATNAV` 为 1、2（避险线、叠标线）时写。
 - `SNDWAV` 的面另画沙波图案；`ACHBRT` 的面另在中央画锚位符号；`PILBOP` 的面另在中央画引航员登船处符号。`ACHBRT` 有名称时，准星读数和详情的标题是“锚位”加名称，例如“锚位 W2”；`RDOCAL` 有 `COMCHA` 时，标题是名称（没有名称时用“无线电报告点”）加频道，例如“无线电报告点 · VHF 12”。显示级别见 [4.4](/developers/chartset/tiles/#4.4)。
