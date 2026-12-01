@@ -28,7 +28,7 @@ description: 各物标类的几何类型与必须、可选的属性；点选报�
 | `M_QUAL` | 面 | — | `CATZOC`（数据质量，15 级起由透明查询层附带读取） |
 | `MAGVAR` | 面、线、点 | — | `VALMAG`、`RYRMGV`、`VALACM`（磁差，15 级起由透明查询层附带读取） |
 
-- `DEPARE` 缺上下限、`DRGARE` 缺下限，表示水深未知，不是实测安全水深。
+- `DEPARE` 面缺上下限、`DRGARE` 面缺下限时，整包被拒绝（[4.5](/developers/chartset/tiles/#4.5)）。
 - `SOUNDG` 的水深写在派生字段 `DEPTH`（米），不是 S-57 的 3D 坐标；一个多点测深物标须拆成多个点要素，每点带自己的 `DEPTH`，id 规则见 [4.1](/developers/chartset/tiles/#4.1)。
 - `M_QUAL` 与 `MAGVAR` 均可选，不写不拒绝。透明查询层不绘海图笔墨，读取规则见 [5.2](/developers/chartset/data/#5.2)。
 - 负值表示干出高度，不应由生产方改成绝对值。

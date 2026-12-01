@@ -18,7 +18,7 @@ python3 generate-chartset-sample.py --output minimal-chartset
 ## 6.2 核对接收规则
 
 1. 按[第 1 节](/developers/chartset/structure/)检查内容根。以样例为例，解包后在 `minimal-chartset/` 找到 `manifest.json`，就按有清单的海图集处理。清单无效不会退回到独立矢量归档的识别流程。
-2. 外部包写 `source.type = "external"`。核对清单、主归档，以及声明了 `overviewZoom` 时的概览归档；每份归档都必须能读出与 `tileProfile` 一致的 `dh_profile`。没有清单的输入另按[附录 7](/developers/chartset/vector-mbtiles/)检查实际瓦片内容。
+2. 外部包写 `source.type = "external"`。核对清单、主归档，以及声明了 `overviewZoom` 时的概览归档；每份归档都必须能读出与 `tileProfile` 一致的 `dh_profile`。安装时 App 再逐张解码这些归档的瓦片，按 [4.5](/developers/chartset/tiles/#4.5) 校验和规范化；没有清单的输入按[附录 7](/developers/chartset/vector-mbtiles/)检查。
 3. 安装更新时以清单 `id` 识别同一产品。例如改了样例瓦片却仍用 `example.org:minimal-sample`，新海图集替换旧的整份，不把两套瓦片拼在一起。发布自己的产品请换用自己的 `id`（[2.3](/developers/chartset/manifest/#2.3)）。
 
 ## 6.3 导入被拒绝时
@@ -62,7 +62,7 @@ python3 generate-chartset-sample.py --output minimal-chartset
 | D5 | 没有 manifest，且同时有栅格 MBTiles 和矢量归档。 | 分别导入。 |
 | D6 | 逐层往下找时经过的目录里有 `.zip` 以外的文件（隐藏文件也算；ZIP 里的 `__MACOSX`、`._` 条目不算），例如包装目录里除了内容根还有文件（[1.1](/developers/chartset/structure/#1.1)）。下载的内容不按合集识别：根下有几个内容根，或一个内容根旁边还有其他项目时，也报 D6。 | 这些目录里只放子目录和 `.zip`，说明文件等放进内容根作为附件（[1.1](/developers/chartset/structure/#1.1)）；下载的内容改法同 D7。 |
 | D7 | 下载内容不是 S-57 交换集。 | 定海海图集按本地文件夹或 ZIP 打包。 |
-| V1、V2 | 没有 manifest 的矢量归档不符合[附录 7](/developers/chartset/vector-mbtiles/)。 | 见 [7.3](/developers/chartset/vector-mbtiles/#7.3)。 |
+| V1、V2 | 安装时瓦片内容未通过校验：有 manifest 的海图集见 [4.5](/developers/chartset/tiles/#4.5)，没有 manifest 的矢量归档另见[附录 7](/developers/chartset/vector-mbtiles/)。 | 按冒号后详情里的原句排查（[4.5](/developers/chartset/tiles/#4.5)、[7.3](/developers/chartset/vector-mbtiles/#7.3)）。 |
 | V3 | 没有 manifest，却有两份或更多矢量归档。 | 见 [1.2](/developers/chartset/structure/#1.2)。 |
 | Z1 | 文件里找不到 ZIP 的目录记录：不是 ZIP，或没有下载完整。 | 重新取得完整的文件。 |
 | Z2 | ZIP 自身的记录互相矛盾或提前结束。 | 同上。 |
@@ -97,6 +97,7 @@ python3 generate-chartset-sample.py --output minimal-chartset
 | --- | --- |
 | 声明有数据的位置没有瓦片 | 用 XYZ 行号计算 Hilbert ID，不要直接用 TMS 行号；检查目录项的 ID、偏移、长度和压缩标记（[3.2](/developers/chartset/mbtiles/#3.2)）。 |
 | 某一级缺数据、两套数据重叠或接缝有空洞 | 比对清单和头部的缩放范围，检查该级几何；深于 `overviewZoom` 时还要叠加该位置的概览数据检查（[3.3](/developers/chartset/mbtiles/#3.3)）。 |
+| 区域符号与预期不同 | 检查两份归档里有没有 `dh_area_symbol` 图层：任一处有（没有要素也算），App 不生成；两处都没有，App 安装时生成（[4.5](/developers/chartset/tiles/#4.5)）。 |
 | 能打开归档，但水深、边线或符号不完整 | 解码实际 MVT，不只看 `vector_layers`。核对大写层名、几何类型、米制数值、`dh_boundary` 和 `dh_symbol`；逐级比对属性（[第 4 节](/developers/chartset/tiles/)、[第 5 节](/developers/chartset/data/)）。 |
 
 ## 6.5 离线查看归档头与元数据

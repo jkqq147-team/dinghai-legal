@@ -54,6 +54,7 @@ UTF-8 编码的 JSON 对象。App 不认识的字段一律忽略。
 
 - `bounds` 声明数据覆盖范围，不能代替瓦片内容。
 - 浅于 `minimumZoom` 时不显示这份海图集；深于 `maximumZoom` 时放大最深一级显示和点选，不必为放大另写更深的级别。
+- 安装时，没写比例尺的 `M_COVR` 按 `maximumZoom` 和 `bounds` 南北中点的纬度回填比例尺（[4.5](/developers/chartset/tiles/#4.5)）。
 
 ## 2.3 id 与替换
 

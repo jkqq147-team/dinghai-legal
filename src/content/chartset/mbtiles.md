@@ -3,7 +3,7 @@ title: 3. chart.pmtiles 文件
 description: 只读 PMTiles v3 矢量归档的头部、元数据、瓦片寻址与可选概览。
 ---
 
-`chart.pmtiles` 是一个本地 [PMTiles v3](https://github.com/protomaps/PMTiles/blob/main/spec/v3/spec.md) 归档，不是 SQLite 数据库。导入有 manifest 的海图集时，App 只读归档，不重排或转换瓦片。
+`chart.pmtiles` 是一个本地 [PMTiles v3](https://github.com/protomaps/PMTiles/blob/main/spec/v3/spec.md) 归档，不是 SQLite 数据库。导入有 manifest 的海图集时，App 不改动所选的文件；在复制进 App 的副本里，`chart.pmtiles` 和 `overview.pmtiles` 逐张校验、规范化后重新写出（[4.5](/developers/chartset/tiles/#4.5)），`manifest.json` 和附件不变。
 
 ## 3.1 头部与元数据
 
@@ -14,7 +14,7 @@ description: 只读 PMTiles v3 矢量归档的头部、元数据、瓦片寻址�
 | 压缩 | `internalCompression` 用于目录和元数据，`tileCompression` 用于瓦片。读取器支持 `1`（不压缩）和 `2`（gzip）；样例两项均为 `2`。 |
 | JSON 元数据 | 顶层 `dh_profile` 写整数 `1`，与 manifest 的 `tileProfile` 相同。`vector_layers` 直接是数组，不是在字符串里嵌套 JSON；每层写 `id` 和描述属性的 `fields`。 |
 
-打开时检查文件头、MVT 类型、区段范围、根目录能否解码，并解读元数据、比对 `dh_profile`。这一步不会逐张解码 MVT，也不会替生产方核对实际缩放或几何范围。
+打开时检查文件头、MVT 类型、区段范围、根目录能否解码，并解读元数据、比对 `dh_profile`。安装时再按头部的 `minZoom`–`maxZoom` 逐级读出全部瓦片并解码（[4.5](/developers/chartset/tiles/#4.5)）：头部 `minZoom` 大于 `maxZoom` 或 `maxZoom` 大于 24 时拒绝；这一范围以外的瓦片不读，也不安装；叶目录、瓦片区段或瓦片压缩读不出时同样不安装。App 不替生产方核对实际缩放与 manifest 是否一致，也不核对几何范围。重新写出的归档里，metadata 照抄，只有 `vector_layers` 按实际图层和字段重写。
 
 ## 3.2 用 XYZ 坐标寻址
 
