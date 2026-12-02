@@ -5,7 +5,7 @@ description: DingHai Privacy Policy covering what data the app handles, what it 
 
 DingHai does not use advertising or third-party analytics services. You may choose to use a DingHai account with Sign in with Apple; local anchor watch requires no account and does not depend on DingHai servers.
 
-<p class="meta">Effective date: November 21, 2026</p>
+<p class="meta">Effective date: December 2, 2026</p>
 
 ## 1. Scope
 
@@ -19,7 +19,7 @@ This policy applies to the DingHai app for iOS and iPadOS and to the privacy and
 - <strong>Map marks:</strong> Marks you save or import from a GPX file, including their position, name, kind, and any note, used to show them on the map.
 - <strong>Search:</strong> Coordinates and map links you type or explicitly paste are parsed on the device; results you select are saved as recent searches.
 - <strong>Onboard data sources:</strong> After you add a Signal K or NMEA 0183 data source, DingHai receives onboard data from it, such as vessel position, heading, speed over ground, wind, and depth, for marine features including anchor watch. DingHai saves the data source's address, the name you set, and any Signal K username and password you enter; a vessel name reported by a Signal K data source is used on this device.
-- <strong>Account information:</strong> Sign in with Apple is optional. After you sign in, DingHai processes the user identifier Apple provides to DingHai and a DingHai account identifier derived from it, a device identifier, platform, and system-provided device name, sign-in session information, and an encrypted Apple authorization credential (used only to ask Apple to revoke authorization when you delete the account); when sync is on, this also includes the push token used to send alerts to this device. DingHai does not request your name or email address from Apple when you sign in, and never asks for or stores your Apple ID password.
+- <strong>Account information:</strong> Sign in with Apple is optional. After you sign in, DingHai processes the user identifier Apple provides to DingHai and the DingHai account identifier associated with it, a device identifier, platform, and system-provided device name, sign-in session information, and an encrypted Apple authorization credential (used only to ask Apple to revoke authorization when you delete the account); when sync is on, this also includes the push token used to send alerts to this device. DingHai does not request your name or email address from Apple when you sign in, and never asks for or stores your Apple ID password.
 - <strong>Diagnostic reports:</strong> System-generated crash and performance reports used for troubleshooting; see Section 7.
 
 ## 3. Where data is stored
@@ -35,6 +35,12 @@ Anchor-watch records, photos, tracks, map marks, recent searches, data source se
 DingHai servers run on Cloudflare. After you sign in, the servers store the account information listed in Section 2.
 
 When you're signed in and "Sync Anchor-Watch Records" is on (the default), anchor-watch records on this device that are assigned to the current account are uploaded to DingHai servers, including an anchor watch in progress and the position fixes of its track; record names, photos, and deletions are uploaded as well. These records are synchronized to other devices on the same account that have sync on. Anchor-watch records on this device that are not yet assigned to any account are assigned to the current account and uploaded. Anything that can't be uploaded yet stays on this device and is retried later. DingHai does not automatically remove anchor-watch records from its servers after a set period; you can remove them by deleting a record or deleting the account (see Section 6).
+
+After you sign in, when DingHai servers receive your addition or removal of a port favorite or AIS vessel tracking, they store the port identifier or vessel MMSI and a record of that addition or removal, to sync these favorites and tracking across devices signed in to the same account; these records contain no positions or tracks. A removal does not delete earlier records; these records are kept until you delete the account and are deleted with it.
+
+Once sync for personal marks and route plans is enabled, DingHai servers will store the position, name, kind, creation time, and any note of a mark accepted for sync. For a route plan, they will store its final waypoints in order, names and notes you enter, and passage settings. A waypoint can represent a vessel position chosen as the start, a snapped point, or an automatically planned turn. These data are used for sync within your account. Route plan sync does not include a live position feed, tracks, chart attributes, or safety reports.
+
+The sync service provides only the current contents of marks and route plans, not earlier versions. After the servers accept a deletion, they clear the corresponding content from the sync service and retain only sync records that do not contain that content. Deleting the account also removes the account's mark and route plan data from the sync service. Short-term platform disaster-recovery backups, if any, may still contain replaced or deleted route plan content.
 
 Diagnostic reports are also sent to DingHai servers (see Section 7). For troubleshooting, DingHai servers have Cloudflare's request logging turned on, which can record the time and URL of a request; the URL can contain a record or account identifier.
 
@@ -60,12 +66,12 @@ After you add an onboard data source, DingHai connects to the Signal K or NMEA 0
 
 ## 4. Who can see this data
 
-- <strong>Your other devices:</strong> Other devices on the same account with sync on receive anchor-watch records while the app is in the foreground, to view an anchor watch in progress and keep a copy of the record; after an anchor watch ends, those devices can also change the record name and photo or delete the record.
-- <strong>The developer:</strong> Anchor-watch records and their photos are stored on Cloudflare services used by DingHai. When troubleshooting, the developer can view an account's anchor-watch records, position fixes, and photos.
+- <strong>Your other devices:</strong> Other devices on the same account with sync on receive anchor-watch records while the app is in the foreground, to view an anchor watch in progress and keep a copy of the record; after an anchor watch ends, those devices can also change the record name and photo or delete the record. The sync service provides the account data it receives as described in Section 3 only to devices signed in to that account.
+- <strong>The developer:</strong> Anchor-watch records and their photos are stored on Cloudflare services used by DingHai. When troubleshooting, the developer can view an account's anchor-watch records, position fixes, and photos. Developers with access to the Cloudflare storage can also view the account sync data stored there.
 - <strong>Apple and Cloudflare:</strong> provide the system services and infrastructure services described in Section 3, respectively.
 - <strong>Data sources and onboard data sources:</strong> Data sources and the services to which they redirect receive the network request information described in Section 3; Signal K servers you add receive connection requests and any login credentials you enter for those servers.
 
-DingHai processes the data described above only to provide local anchor watch, track recording, maps and charts, tidal data, onboard data connections, accounts, anchor-watch record sync, cross-device viewing and alert notifications, security, and support. DingHai does not sell personal data or share it with advertising, analytics, or data-broker services; it includes no advertising SDKs or third-party analytics SDKs; and anchor-watch data is not used for advertising, profiling, or cross-app tracking.
+DingHai processes the data described above only to provide local anchor watch, track recording, maps and charts, tidal data, onboard data connections, accounts, anchor-watch record sync, the account data sync described in Section 3, cross-device viewing and alert notifications, security, and support. DingHai does not sell personal data or share it with advertising, analytics, or data-broker services; it includes no advertising SDKs or third-party analytics SDKs; and anchor-watch data is not used for advertising, profiling, or cross-app tracking.
 
 This website uses no cookies, analytics, tracking pixels, or third-party fonts.
 
