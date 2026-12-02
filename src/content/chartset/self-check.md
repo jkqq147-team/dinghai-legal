@@ -99,6 +99,7 @@ python3 generate-chartset-sample.py --output minimal-chartset
 | 某一级缺数据、两套数据重叠或接缝有空洞 | 比对清单和头部的缩放范围，检查该级几何；深于 `overviewZoom` 时还要叠加该位置的概览数据检查（[3.3](/developers/chartset/mbtiles/#3.3)）。 |
 | 区域符号与预期不同 | 检查两份归档里有没有 `dh_area_symbol` 图层：任一处有（没有要素也算），App 不生成；两处都没有，App 安装时生成（[4.5](/developers/chartset/tiles/#4.5)）。 |
 | 能打开归档，但水深、边线或符号不完整 | 解码实际 MVT，不只看 `vector_layers`。核对大写层名、几何类型、米制数值、`dh_boundary` 和 `dh_symbol`；逐级比对属性（[第 4 节](/developers/chartset/tiles/)、[第 5 节](/developers/chartset/data/)）。 |
+| 净空物标没有判为“可过” | 核对每个带净空属性的 `BRIDGE`、`CBLOHD`、`PIPOHD` 是否按推导规则写了 `dh_verdat`，以及它与保留的 `VERDAT` 是否相同。省略不导致拒绝，但结果始终是“未核实”；不是高潮类基准，或不满足其他净空条件时也不会判为“可过”（[5.1](/developers/chartset/data/#5.1) C 组）。 |
 
 ## 6.5 离线查看归档头与元数据
 
