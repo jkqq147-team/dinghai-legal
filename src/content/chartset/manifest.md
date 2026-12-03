@@ -24,10 +24,10 @@ UTF-8 编码的 JSON 对象。App 不认识的字段一律忽略。
   "maximumZoom": 16,
   "createdAt": "2026-10-01T00:00:00Z",
   "bounds": {
-    "west": -122.640464,
-    "south": 37.788322,
-    "east": -122.599536,
-    "north": 37.811678
+    "west": 14.655297,
+    "south": 84.103322,
+    "east": 14.970703,
+    "north": 84.126678
   }
 }
 ```
@@ -52,7 +52,7 @@ UTF-8 编码的 JSON 对象。App 不认识的字段一律忽略。
 
 这些字段与地图显示、读数的关系：
 
-- `bounds` 声明数据覆盖范围，不能代替瓦片内容。
+- `bounds` 只写数据范围的外包框，不能代替瓦片内容或 `M_COVR` 覆盖声明（[4.5](/developers/chartset/tiles/#4.5)）。
 - 浅于 `minimumZoom` 时不显示这份海图集；深于 `maximumZoom` 时放大最深一级显示和点选，不必为放大另写更深的级别。
 - 安装时，没写比例尺的 `M_COVR` 按 `maximumZoom` 和 `bounds` 南北中点的纬度回填比例尺（[4.5](/developers/chartset/tiles/#4.5)）。
 

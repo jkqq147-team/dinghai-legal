@@ -180,11 +180,14 @@ description: 瓦片的坐标系与编码、图层与属性、几何、缩放级�
 | `DEPARE`、`DRGARE` 层里除了面和带 `dh_boundary = 1` 的线还有别的要素，例如点（不带 `dh_boundary = 1` 的线先被丢弃，不算） | V1 | `<层> 不是可读取的水深区面` |
 | `DEPARE` 面缺 `DRVAL1` 或 `DRVAL2`；`DRGARE` 面缺 `DRVAL1` | V1 | `<层>.<字段> 缺少可读取的水深数值` |
 | 水深区面的 `DRVAL1` 大于 `DRVAL2` | V1 | `<层> 的水深区上下限相互矛盾` |
+| 包含水深区面（`DEPARE` 或 `DRGARE`），但主归档和概览归档合计没有一块有效的 `M_COVR` 覆盖面（`CATCOV = 1`） | V1 | `missingCoverageDeclaration` |
 | 瓦片里有带可读深度（`DRVAL1`、`DRVAL2`、`VALDCO`、`VALSOU`、`DEPTH`、`dh_prev_valdco`、`dh_drval1`）的要素，同一瓦片的 `M_UNIT` 中却有带 `DUNITS` 的要素不是面，或 `DUNITS` 读不成数 | V1 | `M_UNIT 的深度单位或范围无法解释` |
 | 带可读深度的要素与同一瓦片里 `DUNITS` 不是 1 的 `M_UNIT` 面重叠 | V1 | `<层> 的深度范围含非米制或相互冲突的单位` |
 | 比对单位范围或换算网格时，几何运算无法可靠完成 | V1 | `单位范围或几何超出可可靠验证的范围` |
 
-有 manifest 的海图集不要求有水深区：只有航标、危险物等的叠加图集也能安装；有 `DEPARE`、`DRGARE`、`SOUNDG` 时才按上表检查必填深度。
+**覆盖声明**：有水深区面时，制作方须用 `CATCOV = 1` 的 `M_COVR` 面声明实际覆盖范围。把覆盖面写在 `chart.pmtiles` 的 `minimumZoom`–`maximumZoom` 范围内，或可选的 `overview.pmtiles` 的 `overviewZoom` 级。主归档或概览中，至少有一张瓦片的本体内有净覆盖：`CATCOV = 1` 的覆盖扣除同一瓦片中 `CATCOV = 2` 的排除面后仍有面积。只落在瓦片接缝缓冲区的覆盖面或退化成零面积的覆盖面均不算声明。点、边线或仅供显示的要素不算，`dh_coverage` 和 manifest 的 `bounds` 也不能代替覆盖面。App 不替制作方推导覆盖范围，也不逐面检查水深区是否落在声明范围内。
+
+有 manifest 的海图集不要求有水深区：只有航标、危险物等的叠加图集也能安装，没有水深区面就不要求覆盖声明。已有的水深区面和测深点仍须满足上表的必填深度要求。
 
 **规范化**：通过校验后，副本里的瓦片这样改写：
 
@@ -193,13 +196,13 @@ description: 瓦片的坐标系与编码、图层与属性、几何、缩放级�
 - **多点**：含多个点的 Point 要素拆成每点一个要素，属性和要素 id 照抄；同一 source-layer 里 id 相同的要素，一次点选只报告一个（[4.1](/developers/chartset/tiles/#4.1)）。要素 id 都保留，包括 `SOUNDG` 的。
 - **水深区层**：`DEPARE`、`DRGARE` 层里不带 `dh_boundary = 1` 的线丢弃。
 - **边线**：写入的 `dh_boundary = 1` 边线原样保留，App 不重算、不合并（[4.3](/developers/chartset/tiles/#4.3)）。
-- **`M_COVR` 比例尺**：`CATCOV` 为 1 的 `M_COVR` 要素，`dh_surface_cscl` 是正整数时保留；没写或读不出（已按上条删除）时，写入整数比例尺分母 2π × 6378137 × cos φ ÷ (512 × 2^z) ÷ 0.00028，四舍五入，至少为 1。z 是 manifest 的 `maximumZoom`，φ 是 `bounds` 中 `south` 与 `north` 的平均值；`overview.pmtiles` 也用这个值。例如 `maximumZoom` 为 16、φ 为 37.8° 时写 `3370`。
+- **`M_COVR` 比例尺**：`CATCOV` 为 1 的 `M_COVR` 要素，`dh_surface_cscl` 是正整数时保留；没写或读不出（已按上条删除）时，写入整数比例尺分母 2π × 6378137 × cos φ ÷ (512 × 2^z) ÷ 0.00028，四舍五入，至少为 1。z 是 manifest 的 `maximumZoom`，φ 是 `bounds` 中 `south` 与 `north` 的平均值；`overview.pmtiles` 也用这个值。例如最小样例的 `maximumZoom` 为 16、φ 为 84.115°，回填 `437`。
 - **区域符号**：`chart.pmtiles`、`overview.pmtiles` 中任一张瓦片带 `dh_area_symbol` 图层（没有要素也算）时，两个文件都保留生产方的这一层，App 不生成。两处都没有时，App 为两个文件分别生成，各用该文件自己的瓦片，生成规则同 [7.2](/developers/chartset/vector-mbtiles/#7.2)。
 - **面状地名**：App 在同一地理网格上，按物标类和选用的名称合并主归档与概览的命名面，名称比较不区分大小写。同类同名的面，每个连通部分有一个固定的地理标注点；不连通的部分各有自己的点。只有标注点落在瓦片内、且该瓦片在点的位置有对应的同类同名面时，才将点写入 `dh_area_name` 图层。点带名称及用于标注避让排序的 `dh_name_area`；起显级别取 [4.4](/developers/chartset/tiles/#4.4) 所列级别和供名面的 `dh_minzoom` 中较深的一级，面没写 `dh_minzoom` 时按表中级别。
 
   跨多张瓦片的一个海湾只在固定点的位置标名。标注点不在屏内时，即使仍能看到海湾的一部分，也不会在这一部分补写湾名。
 - **归档**：重新写成 gzip 压缩的 MVT；metadata 照抄，只有 `vector_layers` 按实际图层和字段重写。
 
-**升级后重导**：App 不迁移按旧规则安装的第三方海图集，也不再直接在这些面上写名。升级后须从原文件重新导入才会恢复面状地名；单独重导原包或重导原合集均可（[1.1](/developers/chartset/structure/#1.1)），无需修改原文件。
+**升级后重导**：App 不迁移按旧规则安装的第三方海图集，也不再直接在这些面上写名。升级后须重新导入才会恢复面状地名；单独重导原包或重导原合集均可（[1.1](/developers/chartset/structure/#1.1)）。重导仍须通过上表校验；旧包有水深区却缺少覆盖声明时，须由制作方补齐。
 
 除上表外，App 安装时不检查本手册的其他要求，安装成功不等于全部瓦片都能正确显示和点选。无 manifest 的矢量归档同样适用上表的拒绝条件和网格、属性、多点、`M_COVR` 的规范化，其余不同之处见[附录 7](/developers/chartset/vector-mbtiles/)。

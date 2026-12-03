@@ -5,7 +5,7 @@ description: 定海海图集的数据契约：文件结构、字段含义、App 
 
 本文对应 manifest 格式 `2.x`（当前 `2.0`）和瓦片剖面 `1`。大版本一变，App 拒绝旧版本的海图集，按新版本重新生成（[2.4](/developers/chartset/manifest/#2.4)）。
 
-有清单的海图集被拒绝的条件和代码见 [6.3](/developers/chartset/self-check/#6.3)：目录与 ZIP 的结构、manifest（含 `id` 非空、不以 `s57:` 开头）、文件是否齐全、PMTiles v3 归档与 metadata 的 `dh_profile`，以及安装时逐张解码瓦片查出的编码、网格、图层名、必填深度和深度单位问题（[4.5](/developers/chartset/tiles/#4.5)）。除此之外，App 不检查本手册的其他要求（`bounds` 是否包住数据、同一产品沿用同一 `id`、属性是否齐全等），导入成功不等于全部瓦片都能正确显示和点选。
+有清单的海图集被拒绝的条件和代码见 [6.3](/developers/chartset/self-check/#6.3)：目录与 ZIP 的结构、manifest（含 `id` 非空、不以 `s57:` 开头）、文件是否齐全、PMTiles v3 归档与 metadata 的 `dh_profile`，以及安装时发现的编码、网格、图层名、必填深度、深度单位和覆盖声明问题（[4.5](/developers/chartset/tiles/#4.5)）。除此之外，App 不检查本手册的其他要求（`bounds` 是否包住数据、同一产品沿用同一 `id`、属性是否齐全等），导入成功不等于全部瓦片都能正确显示和点选。
 
 ## 0. 速览
 

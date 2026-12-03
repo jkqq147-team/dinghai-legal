@@ -5,7 +5,7 @@ description: 用最小样例核对打包方式、PMTiles v3 归档与 MVT 数据
 
 ## 6.1 最小样例
 
-[`minimal-chartset.zip`](/developers/chartset/downloads/minimal-chartset.zip) 里只有 `minimal-chartset/manifest.json` 和 `minimal-chartset/chart.pmtiles`。这是旧金山湾口外一座虚构小岛的制作样例，不是航行数据。
+[`minimal-chartset.zip`](/developers/chartset/downloads/minimal-chartset.zip) 里只有 `minimal-chartset/manifest.json` 和 `minimal-chartset/chart.pmtiles`。样例位于北冰洋 84.115000°N、14.813000°E 附近的开阔深水海域，带有 `CATCOV = 1` 的 `M_COVR` 覆盖声明。样例中的水深、等深线和岛屿均为虚构，只供核对绘制与点读，不得用于航行。
 
 下载[参考生成脚本](/developers/chartset/downloads/generate-chartset-sample.py)，在空目录用 Python 3 标准库即可重建：
 
@@ -97,6 +97,7 @@ python3 generate-chartset-sample.py --output minimal-chartset
 | --- | --- |
 | 声明有数据的位置没有瓦片 | 用 XYZ 行号计算 Hilbert ID，不要直接用 TMS 行号；检查目录项的 ID、偏移、长度和压缩标记（[3.2](/developers/chartset/mbtiles/#3.2)）。 |
 | 某一级缺数据、两套数据重叠或接缝有空洞 | 比对清单和头部的缩放范围，检查该级几何；深于 `overviewZoom` 时还要叠加该位置的概览数据检查（[3.3](/developers/chartset/mbtiles/#3.3)）。 |
+| 含水深区，因缺少覆盖声明而被拒绝（V1） | 解码实际瓦片，检查主归档和概览合计是否有一块有效的 `M_COVR` 面（`CATCOV = 1`）；退化成零面积的不算（[4.5](/developers/chartset/tiles/#4.5)）。 |
 | 区域符号与预期不同 | 检查两份归档里有没有 `dh_area_symbol` 图层：任一处有（没有要素也算），App 不生成；两处都没有，App 安装时生成（[4.5](/developers/chartset/tiles/#4.5)）。 |
 | 面状地名没有标注 | 解码实际瓦片，核对 `SEAARE`、`LNDARE`、`BUAARE`、`LNDRGN` 的面要素是否带非空的 `NOBJNM` 或 `OBJNAM`，不要只把名称写在点或边线上。原包不应有 `dh_area_name`；起显级别见 [4.4](/developers/chartset/tiles/#4.4)，标注位置和旧安装的重导规则见 [4.5](/developers/chartset/tiles/#4.5)。 |
 | 能打开归档，但水深、边线或符号不完整 | 解码实际 MVT，不只看 `vector_layers`。核对大写层名、几何类型、米制数值、`dh_boundary` 和 `dh_symbol`；逐级比对属性（[第 4 节](/developers/chartset/tiles/)、[第 5 节](/developers/chartset/data/)）。 |

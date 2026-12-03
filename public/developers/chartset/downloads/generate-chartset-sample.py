@@ -3,12 +3,15 @@
 
 A reference producer for the DingHai chart set integration manual
 (https://dinghai.app/developers/chartset/), using only the Python
-standard library: it projects a few hand-written objects (depth areas,
+standard library: it projects a few hand-written objects (the coverage area, depth areas,
 depth contours, soundings, a land area and its coastline, an anchorage, a
 lateral buoy with its light, a wreck, an area where anchoring is prohibited,
 and the two areas' symbol points (dh_area_symbol)) to Web Mercator, clips
 them per tile, encodes MVT 2.1, gzips each tile, and writes a clustered PMTiles v3 archive plus `manifest.json`.
-By default, write minimal-chartset/ in the current directory. To choose another directory:
+The island, depths and contours are fictional and not for navigation.
+The public example is in the deep Arctic Ocean. --center LAT LON lets tests
+place the same geometry at an overlap without distributing that chart.
+The default output is minimal-chartset/ in the current directory.
 
     python3 generate-chartset-sample.py --output <dir>
 """
@@ -28,10 +31,8 @@ MIN_ZOOM = 10
 MAX_ZOOM = 16
 PROFILE = 1
 
-# A made-up island in open water west of the Golden Gate. Offsets below are
-# metres east/north of this point.
-CENTER_LON = -122.62
-CENTER_LAT = 37.80
+# Abyssal water north of Svalbard, about 4 km deep in NOAA's ETOPO 2022 grid.
+OCEAN_CENTER = (84.115, 14.813)  # latitude, longitude
 
 MANIFEST = {
     "format": "dinghai-chartset",
@@ -48,23 +49,24 @@ MANIFEST = {
 
 # --- Geometry in metres around the centre -----------------------------------
 
-def to_lonlat(east: float, north: float) -> tuple[float, float]:
+def to_lonlat(east: float, north: float, center: tuple[float, float]) -> tuple[float, float]:
     metres_per_degree = 111_320.0
-    lat = CENTER_LAT + north / metres_per_degree
-    lon = CENTER_LON + east / (metres_per_degree * math.cos(math.radians(CENTER_LAT)))
+    latitude, longitude = center
+    lat = latitude + north / metres_per_degree
+    lon = longitude + east / (metres_per_degree * math.cos(math.radians(latitude)))
     return (lon, lat)
 
 
 def ellipse(rx: float, ry: float, steps: int = 24) -> list[tuple[float, float]]:
-    """A closed ring (first point not repeated), counter-clockwise on the map."""
+    """A closed ring in local metres, counter-clockwise, without a repeated first point."""
     return [
-        to_lonlat(rx * math.cos(2 * math.pi * i / steps), ry * math.sin(2 * math.pi * i / steps))
+        (rx * math.cos(2 * math.pi * i / steps), ry * math.sin(2 * math.pi * i / steps))
         for i in range(steps)
     ]
 
 
 def rectangle(west: float, south: float, east: float, north: float) -> list[tuple[float, float]]:
-    return [to_lonlat(west, south), to_lonlat(east, south), to_lonlat(east, north), to_lonlat(west, north)]
+    return [(west, south), (east, south), (east, north), (west, north)]
 
 
 ISLAND = ellipse(350, 220)
@@ -75,9 +77,8 @@ ANCHORAGE = rectangle(1150, -1150, 1650, -750)
 NO_ANCHORING = rectangle(-1650, 750, -1150, 1150)
 AREA_SYMBOLS = "dh_area_symbol"
 
-# Each feature: (layer, kind, geometry, attributes). kind is "polygon"
-# (list of rings, first outer), "line" (list of points; closed when the
-# first point is repeated) or "point" (one lon/lat).
+# Each feature: (layer, kind, geometry, attributes). Geometry is in metres
+# east/north of the centre: polygon rings (outer first), a line, or a point.
 FEATURES: list[tuple[str, str, object, dict]] = [
     ("DEPARE", "polygon", [OUTER, MEDIUM], {"DRVAL1": 10.0, "DRVAL2": 20.0}),
     ("DEPARE", "polygon", [MEDIUM, SHALLOW], {"DRVAL1": 5.0, "DRVAL2": 10.0}),
@@ -86,22 +87,22 @@ FEATURES: list[tuple[str, str, object, dict]] = [
     ("DEPCNT", "line", MEDIUM + MEDIUM[:1], {"VALDCO": 10.0, "dh_prev_valdco": 5.0}),
     ("LNDARE", "polygon", [ISLAND], {}),
     ("COALNE", "line", ISLAND + ISLAND[:1], {}),
-    ("SOUNDG", "point", to_lonlat(-500, 0), {"DEPTH": 3.4}),
-    ("SOUNDG", "point", to_lonlat(0, 600), {"DEPTH": 7.2}),
-    ("SOUNDG", "point", to_lonlat(-1200, -900), {"DEPTH": 14.8}),
-    ("SOUNDG", "point", to_lonlat(1400, 700), {"DEPTH": 18.5}),
+    ("SOUNDG", "point", (-500, 0), {"DEPTH": 3.4}),
+    ("SOUNDG", "point", (0, 600), {"DEPTH": 7.2}),
+    ("SOUNDG", "point", (-1200, -900), {"DEPTH": 14.8}),
+    ("SOUNDG", "point", (1400, 700), {"DEPTH": 18.5}),
     # The anchorage: its polygon (filled by nothing, read by a tap) and its
     # visible outline as a line with dh_boundary = 1 and the same attributes.
     ("ACHARE", "polygon", [ANCHORAGE], {"CATACH": "1", "OBJNAM": "Sample Anchorage"}),
     ("ACHARE", "line", ANCHORAGE + ANCHORAGE[:1],
      {"CATACH": "1", "OBJNAM": "Sample Anchorage", "dh_boundary": 1}),
     # A port-hand lateral buoy, IALA B (green, can), with a light on it.
-    ("BOYLAT", "point", to_lonlat(700, -500),
+    ("BOYLAT", "point", (700, -500),
      {"BOYSHP": 2, "CATLAM": 1, "COLOUR": "4", "MARSYS": 2, "OBJNAM": "Sample 1"}),
-    ("LIGHTS", "point", to_lonlat(700, -500),
+    ("LIGHTS", "point", (700, -500),
      {"COLOUR": "4", "LITCHR": 2, "SIGGRP": "(1)", "SIGPER": 4.0, "OBJNAM": "Sample 1"}),
     # A dangerous wreck with a known depth.
-    ("WRECKS", "point", to_lonlat(-750, 350),
+    ("WRECKS", "point", (-750, 350),
      {"CATWRK": 2, "WATLEV": 3, "VALSOU": 6.5, "OBJNAM": "Sample Wreck",
       "INFORM": "Generated sample object."}),
     # An area where anchoring is prohibited (RESTRN 1): its polygon, and
@@ -110,9 +111,27 @@ FEATURES: list[tuple[str, str, object, dict]] = [
     ("RESARE", "line", NO_ANCHORING + NO_ANCHORING[:1], {"RESTRN": "1", "dh_boundary": 1}),
     # The areas' symbols: one point each, in a layer of their own, naming
     # the symbol to draw there.
-    (AREA_SYMBOLS, "point", to_lonlat(-1400, 950), {"dh_symbol": "noAnchoring"}),
-    (AREA_SYMBOLS, "point", to_lonlat(1400, -950), {"dh_symbol": "anchorage"}),
+    (AREA_SYMBOLS, "point", (-1400, 950), {"dh_symbol": "noAnchoring"}),
+    (AREA_SYMBOLS, "point", (1400, -950), {"dh_symbol": "anchorage"}),
+    # The producer's sheet boundary, not coverage inferred at import.
+    ("M_COVR", "polygon", [OUTER], {"CATCOV": 1}),
 ]
+
+
+def features_at(center: tuple[float, float]):
+    def place(point):
+        return to_lonlat(*point, center)
+
+    located = []
+    for layer, kind, geometry, attributes in FEATURES:
+        if kind == "polygon":
+            geometry = [[place(point) for point in ring] for ring in geometry]
+        elif kind == "line":
+            geometry = [place(point) for point in geometry]
+        else:
+            geometry = place(geometry)
+        located.append((layer, kind, geometry, attributes))
+    return located
 
 
 # --- Web Mercator ------------------------------------------------------------
@@ -301,12 +320,12 @@ def encode_layer(name: str, features) -> bytes:
 
 # --- Tiling --------------------------------------------------------------------
 
-def tile_features(zoom: int, column: int, row: int):
+def tile_features(features, zoom: int, column: int, row: int):
     """Clipped features of one tile, grouped by layer, in input order."""
     ox, oy = column * EXTENT, row * EXTENT
     x0, y0, x1, y1 = ox - BUFFER, oy - BUFFER, ox + EXTENT + BUFFER, oy + EXTENT + BUFFER
     layers: dict[str, list] = {}
-    for identifier, (layer, kind, geometry, attributes) in enumerate(FEATURES, start=1):
+    for identifier, (layer, kind, geometry, attributes) in enumerate(features, start=1):
         parts = []
         if kind == "point":
             x, y = world(*geometry, zoom)
@@ -343,9 +362,9 @@ def tile_features(zoom: int, column: int, row: int):
     return layers
 
 
-def bounds():
+def bounds(features):
     lons, lats = [], []
-    for _, kind, geometry, _ in FEATURES:
+    for _, kind, geometry, _ in features:
         points = [geometry] if kind == "point" else (
             [p for ring in geometry for p in ring] if kind == "polygon" else geometry
         )
@@ -354,14 +373,14 @@ def bounds():
     return (min(lons), min(lats), max(lons), max(lats))
 
 
-def build_tiles():
-    west, south, east, north = bounds()
+def build_tiles(features, extent):
+    west, south, east, north = extent
     tiles = []
     for zoom in range(MIN_ZOOM, MAX_ZOOM + 1):
         (left, top), (right, bottom) = world(west, north, zoom), world(east, south, zoom)
         for column in range(int((left - BUFFER) // EXTENT), int((right + BUFFER) // EXTENT) + 1):
             for row in range(int((top - BUFFER) // EXTENT), int((bottom + BUFFER) // EXTENT) + 1):
-                layers = tile_features(zoom, column, row)
+                layers = tile_features(features, zoom, column, row)
                 if not layers:
                     continue
                 payload = b"".join(length_delimited(3, encode_layer(name, features))
@@ -403,10 +422,12 @@ def compress(data: bytes) -> bytes:
     return bytes(member)
 
 
-def write(output: Path) -> None:
+def write(output: Path, center: tuple[float, float]) -> None:
+    features = features_at(center)
+    extent = bounds(features)
     output.mkdir(parents=True, exist_ok=True)
-    west, south, east, north = (round(v, 6) for v in bounds())
-    tiles = sorted(build_tiles())
+    west, south, east, north = (round(v, 6) for v in extent)
+    tiles = sorted(build_tiles(features, extent))
     root = bytearray(varint(len(tiles)))
     previous = 0
     for identifier, _ in tiles:
@@ -424,7 +445,7 @@ def write(output: Path) -> None:
     header = b"PMTiles\x03" + struct.pack("<11Q6B4iB2i", 127, len(root), meta, len(metadata), body, 0,
         body, len(payload), len(tiles), len(tiles), len(tiles), 1, 2, 2, 1, MIN_ZOOM, MAX_ZOOM,
         *(round(v * 10**7) for v in (west, south, east, north)), MIN_ZOOM,
-        round(CENTER_LON * 10**7), round(CENTER_LAT * 10**7))
+        round(center[1] * 10**7), round(center[0] * 10**7))
     (output / "chart.pmtiles").write_bytes(header + root + metadata + payload)
 
     manifest = dict(MANIFEST)
@@ -438,7 +459,10 @@ def main() -> None:
     default = Path("minimal-chartset")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--output", type=Path, default=default)
-    write(parser.parse_args().output)
+    parser.add_argument("--center", type=float, nargs=2, metavar=("LAT", "LON"), default=OCEAN_CENTER,
+                        help="sample centre in degrees (latitude longitude)")
+    args = parser.parse_args()
+    write(args.output, tuple(args.center))
 
 
 if __name__ == "__main__":
