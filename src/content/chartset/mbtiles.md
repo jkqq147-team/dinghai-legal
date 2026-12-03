@@ -31,3 +31,4 @@ description: 只读 PMTiles v3 矢量归档的头部、元数据、瓦片寻址�
 - 内容：`chart.pmtiles` 在深于 `overviewZoom` 的级别有意不写、但这些级别本该有的物标，按深级别的合成结果裁好。
   - **不重叠、不留缝**：`chart.pmtiles` 深于 `overviewZoom` 的每一级，与放大到该级的 `overview.pmtiles` 合起来，同一处只有一套数据（[4.4](/developers/chartset/tiles/#4.4)）。例如深级别由大比例尺数据覆盖的地方，概览里的小比例尺数据要裁掉；没有大比例尺数据的地方，深级别 `chart.pmtiles` 不写小比例尺数据，由概览补上。
   - 裁切线只能精确到 `overviewZoom` 的网格（`extent` 4096 时，北纬 38° z12 约 1.88 米一格）。生产方应让裁切线按未简化的轮廓吸附到该网格，不要再简化。
+- 面状地名按整份海图集确定标注位置：安装时，App 一并处理主归档和概览的命名面，不按归档分别选点（[4.5](/developers/chartset/tiles/#4.5)）。

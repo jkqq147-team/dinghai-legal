@@ -47,6 +47,7 @@ description: 瓦片的坐标系与编码、图层与属性、几何、缩放级�
   - 最深一级的瓦片同时带更深各级（至 18 级）才写入的点，各带 `dh_minzoom`。
   - 符号是 `caution` 的 `CTNARE`，在符号是 `noEntry`、`noAnchoring`、`noFishing`（含 `+more`）的 `RESARE` 以及 `ACHARE`、`CBLARE`、`MARCUL` 的范围内不放点。
   - 点只写在该级瓦片画出这个区域的地方；细长区域的站位若因轮廓简化略落在面外，距该瓦片所画区域的边界不超过 16 级网格的 24 个单位（该网格一张瓦片为 4096 个单位，换算到瓦片所在级别至少取 1 个单位）时也写入。同一张瓦片里相距不到 8 pt 的相同符号只写一个。
+- **面状地名**：要标注 `SEAARE`、`LNDARE`、`BUAARE`、`LNDRGN` 的面，在面要素上写非空的 `NOBJNM` 或 `OBJNAM`；App 优先取 `NOBJNM`，没有可用的 `NOBJNM` 才取 `OBJNAM`。生产方不提供地名标注点。`dh_area_name` 是 App 的安装产物（[4.5](/developers/chartset/tiles/#4.5)），不在输入图层白名单内，输入带这一层（即使是空层）会被拒绝。
 - **区域边线**：只画带 `dh_boundary = 1` 的可见边线（[4.3](/developers/chartset/tiles/#4.3)），不沿面补画轮廓。单元接缝、瓦片切边、被更详细单元覆盖处等裁切口没有边线，保持开口。
 - **属性名 = S-57 属性缩写**，大写；定海派生字段除外（见下文）。属性值按 S-57 属性类型编码：
 
@@ -114,11 +115,11 @@ description: 瓦片的坐标系与编码、图层与属性、几何、缩放级�
   | 9 | — | `SLCONS` `BRIDGE` `CAUSWY` `DAMCON` `DYKCON` `PONTON` `FLODOC` `GATCON` `CONVYR` `OILBAR` `CANALS` `RIVERS` `CBLOHD` `PIPOHD` | 线 |
   | 9 | — | `BUISGL` `RUNWAY` `SILTNK` `LNDMRK` `PRDARE` `AIRARE` | 面和边线 |
   | 9 | — | `TUNNEL` | 边线；面（透明查询面，不绘填色，供准星读取） |
-  | 10 | — | `SEAARE` | 带 `CATSEA` 的名称 |
+  | 10 | — | `SEAARE` `LNDARE` | 面状地名（[4.5](/developers/chartset/tiles/#4.5)）；`SEAARE` 的点、线名称也从这一级起 |
   | 10.5 | 10 起 | `dh_area_symbol` | 带 `ORIENT` 的点，画成方向箭头（[4.2](/developers/chartset/tiles/#4.2)） |
   | 10.5 | 10 起 | `RECTRC` `DWRTCL` `RCRTCL` | 线上重复的方向箭头或“?”（[5.1](/developers/chartset/data/#5.1) E 组） |
   | 11 | — | `SOUNDG` | 点，画成水深数字 |
-  | 11 | — | `LNDRGN` `BUAARE` | 名称 |
+  | 11 | — | `LNDRGN` `BUAARE` | 名称（面的名称按 [4.5](/developers/chartset/tiles/#4.5) 生成标注点） |
   | 12 | 11.5 起 | `CTNARE` `ACHARE` `DMPGRD` `SPLARE` `FSHFAC` `HRBARE` `SUBTLN` `FSHGRD` `CTSARE` `ICNARE`，以及 `RESTRN` 不含 7、8、14 且 `CATREA` 不含 1、9、14 的 `RESARE` | 边线，画成品红细虚线（行政界线），此后逐渐加深、加粗，至 14.5 级 |
   | 12 | 11.5 起 | `BOYLAT` `BCNLAT` `BOYCAR` `BCNCAR` `BOYISD` `BCNISD` `BOYSAW` `BCNSAW` `BOYSPP` `BCNSPP` `LITFLT` `LITVES` `TOPMAR` `DAYMAR` `LIGHTS` | 点：航标本体、顶标（`DAYMAR` 画成顶标样式的日标牌）和灯光符号 |
   | 12 | 11.5 起 | `LIGHTS` | 扇区灯和定向灯（[5.1](/developers/chartset/data/#5.1) D 组）画成扇区和方向线，代替灯光符号 |
@@ -131,7 +132,6 @@ description: 瓦片的坐标系与编码、图层与属性、几何、缩放级�
   | 12 | — | `OBSTRN` `WRECKS` `UWTROC` | 非孤立危险物点的水深（`VALSOU`），固定画在危险圈正中且不参与避让；孤立危险物点、`WATLEV` 为 1、2 的 `OBSTRN` 点和 `WATLEV` 为 4、5 的 `UWTROC` 点不画 |
   | 12 | — | `OBSTRN` `WRECKS` | 非孤立危险物面的水深（`VALSOU`），写在面的中央并参与文字避让；孤立危险物面不写，非孤立的 `WRECKS` 面只写 20 米及更浅的，`CATOBS` 为 7、8、10 或 `WATLEV` 为 7 的 `OBSTRN` 面不写 |
   | 12 | — | `RECTRC` `DWRTCL` `RCRTCL` `NAVLNE` | 沿线写的方位（`ORIENT`；`NAVLNE` 只写 `CATNAV` 为 1、2 的） |
-  | 12 | — | `SEAARE` | 其余名称 |
   | 12 | — | `ROADWY` `RAILWY` `LNDELV` `FNCLNE` `SLOTOP` `VEGATN` `TUNNEL` | 线 |
   | 13 | 12.5 起 | `DEPCNT` | 主档等深线中 `VALDCO` 大于 10 米且大于安全水深两倍的线（安全等深线除外） |
   | 13 | 12.5 起 | `dh_area_symbol` | 不带 `ORIENT` 的点，画成区域符号（`dh_symbol` 为 `information` 的不画，[4.2](/developers/chartset/tiles/#4.2)） |
@@ -195,6 +195,11 @@ description: 瓦片的坐标系与编码、图层与属性、几何、缩放级�
 - **边线**：写入的 `dh_boundary = 1` 边线原样保留，App 不重算、不合并（[4.3](/developers/chartset/tiles/#4.3)）。
 - **`M_COVR` 比例尺**：`CATCOV` 为 1 的 `M_COVR` 要素，`dh_surface_cscl` 是正整数时保留；没写或读不出（已按上条删除）时，写入整数比例尺分母 2π × 6378137 × cos φ ÷ (512 × 2^z) ÷ 0.00028，四舍五入，至少为 1。z 是 manifest 的 `maximumZoom`，φ 是 `bounds` 中 `south` 与 `north` 的平均值；`overview.pmtiles` 也用这个值。例如 `maximumZoom` 为 16、φ 为 37.8° 时写 `3370`。
 - **区域符号**：`chart.pmtiles`、`overview.pmtiles` 中任一张瓦片带 `dh_area_symbol` 图层（没有要素也算）时，两个文件都保留生产方的这一层，App 不生成。两处都没有时，App 为两个文件分别生成，各用该文件自己的瓦片，生成规则同 [7.2](/developers/chartset/vector-mbtiles/#7.2)。
+- **面状地名**：App 在同一地理网格上，按物标类和选用的名称合并主归档与概览的命名面，名称比较不区分大小写。同类同名的面，每个连通部分有一个固定的地理标注点；不连通的部分各有自己的点。只有标注点落在瓦片内、且该瓦片在点的位置有对应的同类同名面时，才将点写入 `dh_area_name` 图层。点带名称及用于标注避让排序的 `dh_name_area`；起显级别取 [4.4](/developers/chartset/tiles/#4.4) 所列级别和供名面的 `dh_minzoom` 中较深的一级，面没写 `dh_minzoom` 时按表中级别。
+
+  跨多张瓦片的一个海湾只在固定点的位置标名。标注点不在屏内时，即使仍能看到海湾的一部分，也不会在这一部分补写湾名。
 - **归档**：重新写成 gzip 压缩的 MVT；metadata 照抄，只有 `vector_layers` 按实际图层和字段重写。
+
+**升级后重导**：App 不迁移按旧规则安装的第三方海图集，也不再直接在这些面上写名。升级后须从原文件重新导入才会恢复面状地名；单独重导原包或重导原合集均可（[1.1](/developers/chartset/structure/#1.1)），无需修改原文件。
 
 除上表外，App 安装时不检查本手册的其他要求，安装成功不等于全部瓦片都能正确显示和点选。无 manifest 的矢量归档同样适用上表的拒绝条件和网格、属性、多点、`M_COVR` 的规范化，其余不同之处见[附录 7](/developers/chartset/vector-mbtiles/)。

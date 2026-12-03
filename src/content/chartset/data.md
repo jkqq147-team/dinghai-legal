@@ -12,7 +12,7 @@ description: 各物标类的几何类型与必须、可选的属性；点选报�
 
 ## 5.1 物标类与属性
 
-对生产方提供的海图集，地图只画本节列出的类和 `dh_area_symbol`（[4.2](/developers/chartset/tiles/#4.2)；`dh_coverage` 不画）；准星只报告地图上已绘制或本节注明有透明查询层、且符合点选资格的物标，其他目录内物标不会报告（[5.2](/developers/chartset/data/#5.2)）。
+对生产方提供的海图集，地图只画本节列出的类、`dh_area_symbol`（[4.2](/developers/chartset/tiles/#4.2)；`dh_coverage` 不画）和 App 安装时生成的面状地名标注（[4.5](/developers/chartset/tiles/#4.5)）；准星只报告地图上已绘制或本节注明有透明查询层、且符合点选资格的物标，其他目录内物标不会报告（[5.2](/developers/chartset/data/#5.2)）。
 
 **A. 水深与水域**
 
@@ -38,10 +38,10 @@ description: 各物标类的几何类型与必须、可选的属性；点选报�
 
 | 物标类 | 几何 | 必须 | 可选 |
 | --- | --- | --- | --- |
-| `LNDARE` | 面、线、点 | — | 名称（读数） |
+| `LNDARE` | 面、线、点 | — | 名称（读数；面的名称也用于标注） |
 | `COALNE` | 线 | — | — |
 | `STSLNE` | 线 | — | — |
-| `BUAARE` `RUNWAY` | 面、边线 | — | `CONVIS`（醒目）；`BUAARE` 名称（标注） |
+| `BUAARE` `RUNWAY` | 面、边线 | — | `CONVIS`（醒目）；`BUAARE` 面的名称（标注） |
 | `PRDARE` `AIRARE` | 面、边线、点 | — | `CONVIS`（面和边线醒目） |
 | `BUISGL` | 面、边线、点 | — | `CONVIS`（醒目） |
 | `ROADWY` `RAILWY` `FNCLNE` `SLOTOP` `VEGATN` | 线 | — | `CONVIS`（醒目） |

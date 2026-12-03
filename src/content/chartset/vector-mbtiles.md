@@ -45,6 +45,7 @@ vector-import.json  输入剖面、实际图层、扫描瓦片数与可选增强
   - 按 4.2 的规则选符号、放点：方向箭头写进 10 级起的瓦片，其余符号写进 12 级起的瓦片，`information` 不写点。点只写进实际画出该区域的瓦片，从某一级起才建立的区域，更深的级别没有它的点。同一区域在各级的点都按建立它的那一级计算，较浅级别的面只决定点写不写，不改变位置。
   - 生成的点携带所属面的非 `dh_` 属性和物标类，并继承其规范化后的要素 id（若有）。
   - 输入任一张瓦片已含 `dh_area_symbol` 图层（没有要素也算）时不生成。有 manifest 的海图集按同样规则生成，见 [4.5](/developers/chartset/tiles/#4.5)。
+- **面状地名**：单份 PMTiles 或 MBTiles 同样按 [4.5](/developers/chartset/tiles/#4.5) 处理命名面，把生成的固定标注点写入输出的 `chart.pmtiles`。输入不能自带 `dh_area_name`；是否自带 `dh_area_symbol` 不影响面状地名标注点的生成。
 - 输出的缩放与范围来自实际数据；`id` 取输入内容的指纹，同样的内容再导入替换前一次导入（[2.3](/developers/chartset/manifest/#2.3)）；`createdAt` 是本次生成时间，不是测绘日期。按 [4.5](/developers/chartset/tiles/#4.5) 回填 `M_COVR` 比例尺时，`maximumZoom` 和 `bounds` 也取这里生成的值。
 - 识别通过不是海图真实、完整、最新或航行安全的认证。
 

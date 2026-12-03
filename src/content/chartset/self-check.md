@@ -98,6 +98,7 @@ python3 generate-chartset-sample.py --output minimal-chartset
 | 声明有数据的位置没有瓦片 | 用 XYZ 行号计算 Hilbert ID，不要直接用 TMS 行号；检查目录项的 ID、偏移、长度和压缩标记（[3.2](/developers/chartset/mbtiles/#3.2)）。 |
 | 某一级缺数据、两套数据重叠或接缝有空洞 | 比对清单和头部的缩放范围，检查该级几何；深于 `overviewZoom` 时还要叠加该位置的概览数据检查（[3.3](/developers/chartset/mbtiles/#3.3)）。 |
 | 区域符号与预期不同 | 检查两份归档里有没有 `dh_area_symbol` 图层：任一处有（没有要素也算），App 不生成；两处都没有，App 安装时生成（[4.5](/developers/chartset/tiles/#4.5)）。 |
+| 面状地名没有标注 | 解码实际瓦片，核对 `SEAARE`、`LNDARE`、`BUAARE`、`LNDRGN` 的面要素是否带非空的 `NOBJNM` 或 `OBJNAM`，不要只把名称写在点或边线上。原包不应有 `dh_area_name`；起显级别见 [4.4](/developers/chartset/tiles/#4.4)，标注位置和旧安装的重导规则见 [4.5](/developers/chartset/tiles/#4.5)。 |
 | 能打开归档，但水深、边线或符号不完整 | 解码实际 MVT，不只看 `vector_layers`。核对大写层名、几何类型、米制数值、`dh_boundary` 和 `dh_symbol`；逐级比对属性（[第 4 节](/developers/chartset/tiles/)、[第 5 节](/developers/chartset/data/)）。 |
 | 净空物标没有判为“可过” | 核对每个带净空属性的 `BRIDGE`、`CBLOHD`、`PIPOHD` 是否按推导规则写了 `dh_verdat`，以及它与保留的 `VERDAT` 是否相同。省略不导致拒绝，但结果始终是“未核实”；不是高潮类基准，或不满足其他净空条件时也不会判为“可过”（[5.1](/developers/chartset/data/#5.1) C 组）。 |
 
