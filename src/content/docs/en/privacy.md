@@ -5,7 +5,7 @@ description: DingHai Privacy Policy covering what data the app handles, what it 
 
 DingHai does not use advertising or third-party analytics services. You may choose to use a DingHai account with Sign in with Apple; local anchor watch requires no account and does not depend on DingHai servers.
 
-<p class="meta">Effective date: December 2, 2026</p>
+<p class="meta">Effective date: December 6, 2026</p>
 
 ## 1. Scope
 
@@ -37,6 +37,8 @@ DingHai servers run on Cloudflare. After you sign in, the servers store the acco
 When you're signed in and "Sync Anchor-Watch Records" is on (the default), anchor-watch records on this device that are assigned to the current account are uploaded to DingHai servers, including an anchor watch in progress and the position fixes of its track; record names, photos, and deletions are uploaded as well. These records are synchronized to other devices on the same account that have sync on. Anchor-watch records on this device that are not yet assigned to any account are assigned to the current account and uploaded. Anything that can't be uploaded yet stays on this device and is retried later. DingHai does not automatically remove anchor-watch records from its servers after a set period; you can remove them by deleting a record or deleting the account (see Section 6).
 
 After you sign in, when DingHai servers receive your addition or removal of a port favorite or AIS vessel tracking, they store the port identifier or vessel MMSI and a record of that addition or removal, to sync these favorites and tracking across devices signed in to the same account; these records contain no positions or tracks. A removal does not delete earlier records; these records are kept until you delete the account and are deleted with it.
+
+Once position sync for tracked vessels is enabled, DingHai servers will store the vessel MMSI, position, receipt time and any report time, and type of onboard data source for positions accepted for sync. These data are used to sync past positions of tracked vessels across devices signed in to the same account. After the servers receive a request to stop tracking a vessel, they no longer accept new positions for that tracking period. Rejected requests leave only sync records that contain no position data; stopping tracking does not delete previously stored positions. When you delete your account, the servers also remove its tracked-vessel position sync data.
 
 Once sync for personal marks and route plans is enabled, DingHai servers will store the position, name, kind, creation time, and any note of a mark accepted for sync. For a route plan, they will store its final waypoints in order, names and notes you enter, and passage settings. A waypoint can represent a vessel position chosen as the start, a snapped point, or an automatically planned turn. These data are used for sync within your account. Route plan sync does not include a live position feed, tracks, chart attributes, or safety reports.
 
