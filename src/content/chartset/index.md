@@ -10,7 +10,7 @@ description: 定海海图集的文件、瓦片数据和本地导入规范。
 1. [目录结构](/developers/chartset/structure/)：海图集和无清单瓦片归档怎样分装
 2. [manifest.json](/developers/chartset/manifest/)：字段、版本与同一产品的更新
 3. [PMTiles 归档](/developers/chartset/mbtiles/)：容器、网格与可选概览
-4. [瓦片内容](/developers/chartset/tiles/)：MVT、深度、覆盖、图层和属性
+4. [瓦片内容](/developers/chartset/tiles/)：MVT、深度、覆盖、扫海、图层和属性
 5. [数据清单](/developers/chartset/data/)：哪些物标和属性用于绘制、点读
 6. [自检](/developers/chartset/self-check/)：最小样例、导入失败诊断
 
