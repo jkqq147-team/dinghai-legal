@@ -5,7 +5,7 @@ description: DingHai Privacy Policy covering what data the app handles, what it 
 
 DingHai does not use advertising or third-party analytics services. You may choose to use a DingHai account with Sign in with Apple; local anchor watch requires no account and does not depend on DingHai servers.
 
-<p class="meta">Effective date: December 6, 2026</p>
+<p class="meta">Effective date: December 13, 2026</p>
 
 ## 1. Scope
 
@@ -28,7 +28,7 @@ This policy applies to the DingHai app for iOS and iPadOS and to the privacy and
 
 Location processing, distance decisions, and alarms for local anchor watch run on the device. Local anchor watch can continue when the account, network, or DingHai servers are unavailable.
 
-Anchor-watch records, photos, tracks, map marks, recent searches, data source settings, and display preferences are stored in the app's local data; Signal K usernames and passwords and DingHai sign-in credentials are stored in the device Keychain. DingHai does not sync anchor-watch records through iCloud or CloudKit. DingHai does not upload tracks, recent searches, or data source settings to DingHai servers or sync them through the DingHai account.
+Anchor-watch records, photos, tracks, map marks, recent searches, data source settings, and display preferences are stored in the app's local data; Signal K usernames and passwords and DingHai sign-in credentials are stored in the device Keychain. DingHai does not sync anchor-watch records through iCloud or CloudKit. DingHai does not upload recent searches or data source settings to DingHai servers or sync them through the DingHai account.
 
 ### DingHai servers
 
@@ -38,11 +38,13 @@ When you're signed in and "Sync Anchor-Watch Records" is on (the default), ancho
 
 After you sign in, when DingHai servers receive your addition or removal of a port favorite or AIS vessel tracking, they store the port identifier or vessel MMSI and a record of that addition or removal, to sync these favorites and tracking across devices signed in to the same account; these records contain no positions or tracks. A removal does not delete earlier records; these records are kept until you delete the account and are deleted with it.
 
+DingHai servers store your own vessel’s tracks accepted for sync, including recorded tracks and tracks imported from GPX files. The track name (if any), start and end times, positions, and the time and source of each position are used for sync across devices signed in to the same account. When the servers accept a deletion, they clear the track name and positions, retaining only sync records without those details. Deleting the account also removes its track data from the sync service.
+
 Once position sync for tracked vessels is enabled, DingHai servers will store the vessel MMSI, position, receipt time and any report time, and type of onboard data source for positions accepted for sync. These data are used to sync past positions of tracked vessels across devices signed in to the same account. After the servers receive a request to stop tracking a vessel, they no longer accept new positions for that tracking period. Rejected requests leave only sync records that contain no position data; stopping tracking does not delete previously stored positions. When you delete your account, the servers also remove its tracked-vessel position sync data.
 
-Once sync for personal marks and route plans is enabled, DingHai servers will store the position, name, kind, creation time, and any note of a mark accepted for sync. For a route plan, they will store its final waypoints in order, names and notes you enter, and passage settings. A waypoint can represent a vessel position chosen as the start, a snapped point, or an automatically planned turn. These data are used for sync within your account. Route plan sync does not include a live position feed, tracks, chart attributes, or safety reports.
+DingHai servers store the position, name, kind, creation time, and any note of a mark accepted for sync. For a route plan, they store its final waypoints in order, names and notes you enter, and passage settings. A waypoint can represent a vessel position chosen as the start, a snapped point, or an automatically planned turn. These data are used for sync within your account. Route plan sync does not include a live position feed, tracks, chart attributes, or safety reports.
 
-The sync service provides only the current contents of marks and route plans, not earlier versions. After the servers accept a deletion, they clear the corresponding content from the sync service and retain only sync records that do not contain that content. Deleting the account also removes the account's mark and route plan data from the sync service. Short-term platform disaster-recovery backups, if any, may still contain replaced or deleted route plan content.
+The same storage and deletion rules apply to marks and route plans in your account, whether newly created, imported from GPX files, or moved into the account by you from this device. The sync service provides only the current contents of marks and route plans, not earlier versions. After the servers accept a deletion, they clear the corresponding content from the sync service and retain only sync records that do not contain that content. Deleting the account also removes the account's mark and route plan data from the sync service. Short-term platform disaster-recovery backups, if any, may still contain replaced or deleted route plan content.
 
 Diagnostic reports are also sent to DingHai servers (see Section 7). For troubleshooting, DingHai servers have Cloudflare's request logging turned on, which can record the time and URL of a request; the URL can contain a record or account identifier.
 
