@@ -7,7 +7,7 @@ description: 主归档的格式、瓦片地址和可选概览的分工。
 
 主归档须是可读的 [PMTiles v3](https://github.com/protomaps/PMTiles/blob/main/spec/v3/spec.md) 矢量归档，瓦片类型为 MVT，头部满足 `0 ≤ minZoom ≤ maxZoom ≤ 24`。目录、元数据和瓦片使用不压缩或 gzip。JSON 元数据顶层必须有可读为整数 `1` 的 `dh_profile`，生成时写 `"dh_profile": 1`，与清单的 `tileProfile` 一致。归档不可读或剖面不符时，这一份不安装。
 
-用 [4.1](/developers/chartset/tiles/#4.1) 的 XYZ 地址生成 PMTiles 瓦片 ID；从 MBTiles 转出时，先把 TMS 行号换成 XYZ。
+用 [4.1](/developers/chartset/tiles/#4.1) 的 XYZ 地址生成 PMTiles 瓦片 ID；从 MBTiles 转出时，先把 TMS 行号换成 XYZ。主归档和[概览](#3.3)都须至少含一张瓦片；同一归档内每个瓦片地址只写一份数据，不同地址可以共用同一份数据。
 
 ## 3.3 overview.pmtiles（可选）
 
