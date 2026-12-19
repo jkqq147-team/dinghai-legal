@@ -1,7 +1,9 @@
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
 
 // The chart set manual exists only in Chinese (src/content/chartset/).
-const MANUAL = '/developers/chartset/';
+export function isManualPath(pathname: string) {
+	return pathname.startsWith('/developers/chartset/');
+}
 
 export const onRequest = defineRouteMiddleware((context) => {
 	const route = context.locals.starlightRoute;
@@ -12,7 +14,7 @@ export const onRequest = defineRouteMiddleware((context) => {
 		);
 	}
 	// Manual pages: no English alternate to announce.
-	if (context.url.pathname.startsWith(MANUAL)) {
+	if (isManualPath(context.url.pathname)) {
 		route.head = route.head.filter(
 			(tag) => !(tag.tag === 'link' && tag.attrs?.rel === 'alternate'),
 		);

@@ -1,9 +1,10 @@
 ---
 import Default from '@astrojs/starlight/components/LanguageSelect.astro';
+import { isManualPath } from '../route-data';
 
 // The chart set manual has no English version: from its pages the language
 // control leads to the English home page instead of a page that does not exist.
-const isManual = Astro.url.pathname.startsWith('/developers/chartset/');
+const isManual = isManualPath(Astro.url.pathname);
 ---
 
 {

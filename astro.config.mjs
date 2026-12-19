@@ -4,8 +4,8 @@ import starlight from '@astrojs/starlight';
 import { unified } from '@astrojs/markdown-remark';
 import { rehypeSectionIds } from './src/plugins/rehype-section-ids.mjs';
 
-// Every page is self-contained: no external fonts, CDNs, or analytics.
-// `scripts/check-site.mjs` fails the build output if anything points off-site.
+// `scripts/check-site.mjs` statically scans dist/ and fails on recognizable
+// off-site load URLs. It lists outbound <a href> links for review without failing.
 export default defineConfig({
 	site: 'https://dinghai.app',
 	trailingSlash: 'always',
