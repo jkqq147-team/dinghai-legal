@@ -5,7 +5,7 @@ description: DingHai Privacy Policy covering what data the app handles, what it 
 
 DingHai does not use advertising or third-party analytics services. You may choose to use a DingHai account with Sign in with Apple; local anchor watch requires no account and does not depend on DingHai servers.
 
-<p class="meta">Effective date: December 30, 2026</p>
+<p class="meta">Effective date: January 2, 2027</p>
 
 ## 1. Scope
 
@@ -60,7 +60,7 @@ Diagnostic reports are also sent to DingHai servers (see Section 7). For trouble
 ### Apple services
 
 - Device location, notifications, and Live Activities use Apple system services, including Core Location, UserNotifications, and ActivityKit.
-- The chart coverage map and the sea area map use MapKit: when you view a chart coverage map or pick sea areas to download in “Offline Data”, DingHai requests the map of the area shown from Apple Maps services. When an anchor watch starts, DingHai sends the anchor coordinates to Apple Maps services to look up a nearby place name as the anchor-watch record's automatic name.
+- The chart coverage map and the sea area map use MapKit: when you view a chart coverage map or pick sea areas to download in “Offline Data”, DingHai requests the map of the area shown from Apple Maps services. When an anchor watch starts, DingHai sends the anchor coordinates to Apple Maps services to look up a nearby place name as the anchor-watch record's automatic name; when a track that did not follow a route ends, it also sends the coordinates of where the track began and ended, to look up place names as the track's automatic name.
 - Account sign-in uses Sign in with Apple; cross-device alerts are sent through the Apple Push Notification service (APNs).
 
 Apple's own privacy policy applies to its processing through those services.
